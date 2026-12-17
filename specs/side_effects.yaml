@@ -1,0 +1,21 @@
+overrides:
+  paypal.invoices_send: money
+  paypal.invoices_remind: write
+  paypal.invoices_cancel: destructive
+  paypal.invoices_payments: write
+  paypal.invoices_refunds: write
+  paypal.invoices_search_invoices: read
+  paypal.invoicing_generate_next_invoice_number: read
+  paypal.invoices_generate_qr_code: read
+  paypal.orders_create: write
+  paypal.orders_capture: money
+  paypal.orders_authorize: money
+  paypal.subscriptions_capture: money
+  paypal.subscriptions_create: write
+  paypal.disputes_accept_claim: money
+  paypal.disputes_make_offer: money
+  paypal.disputes_accept_offer: money
+  paypal.verify_webhook_signature_post: read
+  internal.rag_search: read
+  internal.system_search: read
+  internal.compute: read

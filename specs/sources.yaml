@@ -1,0 +1,46 @@
+sources:
+  - service: paypal
+    kind: openapi
+    files: ["paypal/openapi/*.json"]
+    base_url: https://api-m.sandbox.paypal.com
+    auth: paypal_oauth
+  - service: paypal
+    kind: postman
+    files: ["paypal/postman/*.json"]
+    base_url: https://api-m.sandbox.paypal.com
+    auth: paypal_oauth
+  - service: stripe
+    kind: openapi
+    files: ["extra/stripe/spec3.json"]
+    base_url: https://api.stripe.com
+    auth: bearer
+    body_type: form
+    url: https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.json
+  - service: github
+    kind: openapi
+    files: ["extra/github/api.github.com.json"]
+    base_url: https://api.github.com
+    auth: bearer
+    url: https://raw.githubusercontent.com/github/rest-api-description/main/descriptions/api.github.com/api.github.com.json
+  - service: slack
+    kind: openapi
+    files: ["extra/slack/slack_web_openapi_v2.json"]
+    base_url: https://slack.com/api
+    auth: bearer
+    body_type: form
+    url: https://raw.githubusercontent.com/slackapi/slack-api-specs/master/web-api/slack_web_openapi_v2.json
+  - service: twilio
+    kind: openapi
+    files: ["extra/twilio/*.json"]
+    base_url: https://api.twilio.com
+    auth: basic
+    body_type: form
+    github_dir: twilio/twilio-oai/main/spec/json
+tiers:
+  paypal_core:
+    services: [paypal]
+    groups: [orders, captures, refunds, authorizations, invoices, search-invoices, disputes, disputes-actions, transactions, balances, payouts, payouts-item]
+  paypal: {services: [paypal]}
+  t500: {services: [paypal], fill_to: 500}
+  t2000: {services: [paypal], fill_to: 2000}
+  all: {}
