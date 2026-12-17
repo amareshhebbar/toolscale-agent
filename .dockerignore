@@ -1,0 +1,11 @@
+**/node_modules
+**/.next
+**/__pycache__
+**/.pytest_cache
+data
+models
+specs/extra
+eval/results/20*
+kb/raw
+.env
+*.zip

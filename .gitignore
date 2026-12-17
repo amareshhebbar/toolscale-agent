@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.env
+data/
+models/
+specs/extra/
+kb/raw/
+kb/clean/
+eval/results/20*/
+router/data/
+node_modules/
+.next/
+*.zip
+.DS_Store
