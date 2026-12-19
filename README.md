@@ -1,8 +1,7 @@
 # ToolScale Agent
 
-A chat agent that can use **3,666 API operations** from plain English, and stays accurate as the number of tools grows.
+A chat agent that can use **3,666 API operations**, and stays accurate as the number of tools grows.
 
-Built for the Datazoic task "Design a Scalable Agentic System".
 
 ## Links
 
