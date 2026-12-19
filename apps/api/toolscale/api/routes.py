@@ -17,6 +17,7 @@ from toolscale.demo.examples import build_examples
 from toolscale.demo.seed import load_demo
 from toolscale.deps import Deps
 from toolscale.observability import enabled
+from toolscale.registry.origin import origin_of, source_key, summarize
 
 router = APIRouter()
 
@@ -200,16 +201,29 @@ async def run_detail(run_id: str, request: Request, user_id: str = Depends(curre
 
 
 @router.get("/tools")
-async def tools(request: Request, q: str = "", service: str = "", side_effect: str = "", limit: int = 50, offset: int = 0) -> dict[str, Any]:
+async def tools(request: Request, q: str = "", service: str = "", side_effect: str = "", origin: str = "", limit: int = 50, offset: int = 0) -> dict[str, Any]:
     d = deps_of(request)
     limit = max(1, min(limit, 200))
+
+    def keep(t: Any) -> bool:
+        return (not side_effect or t.side_effect == side_effect) and (not origin or origin_of(t) == origin)
+
+    def row(t: Any) -> dict[str, Any]:
+        return {**t.compact(), "method": t.method, "path": t.path, "origin": origin_of(t), "source": source_key(t)}
+
     if q:
         hits, timings = d.index.search(q, k=limit, strategy="full", services=[service] if service else None)
-        items = [{**h.tool.compact(), "method": h.tool.method, "path": h.tool.path, "score": round(h.score, 4)} for h in hits if not side_effect or h.tool.side_effect == side_effect]
+        items = [{**row(h.tool), "score": round(h.score, 4)} for h in hits if keep(h.tool)]
         return {"items": items, "total": len(items), "timings": timings}
-    rows = [t for t in d.index.tools.values() if (not service or t.service == service) and (not side_effect or t.side_effect == side_effect)]
-    rows.sort(key=lambda t: (t.service, t.group, t.id))
-    return {"items": [{**t.compact(), "method": t.method, "path": t.path} for t in rows[offset : offset + limit]], "total": len(rows)}
+    rows = [t for t in d.index.tools.values() if (not service or t.service == service) and keep(t)]
+    rank = {"given": 0, "built": 1, "added": 2}
+    rows.sort(key=lambda t: (rank.get(origin_of(t), 3), t.service, t.group, t.id))
+    return {"items": [row(t) for t in rows[offset : offset + limit]], "total": len(rows)}
+
+
+@router.get("/tools/sources")
+async def tool_sources(request: Request) -> dict[str, Any]:
+    return summarize(deps_of(request).index.tools.values())
 
 
 @router.get("/tools/stats")
@@ -226,7 +240,7 @@ async def tool_detail(tool_id: str, request: Request) -> dict[str, Any]:
     t = deps_of(request).index.tools.get(tool_id)
     if not t:
         raise HTTPException(404, "tool not found")
-    return t.model_dump()
+    return {**t.model_dump(), "origin": origin_of(t), "source_key": source_key(t)}
 
 
 @router.get("/cache/stats")
