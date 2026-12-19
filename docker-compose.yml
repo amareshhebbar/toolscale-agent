@@ -1,0 +1,157 @@
+name: toolscale
+
+x-api-env: &api-env
+  DATABASE_URL: postgresql://toolscale:toolscale@postgres:5432/toolscale
+  CHECKPOINT_URL: postgresql://toolscale:toolscale@postgres:5432/toolscale
+  REDIS_URL: redis://redis:6379/0
+  VECTOR_STORE: chroma
+  CHROMA_HOST: chroma
+  CHROMA_PORT: "8000"
+  PAYPAL_MODE: ${PAYPAL_MODE:-mock}
+  PAYPAL_CLIENT_ID: ${PAYPAL_CLIENT_ID:-}
+  PAYPAL_CLIENT_SECRET: ${PAYPAL_CLIENT_SECRET:-}
+  PAYPAL_MOCK_URL: http://mock:8080
+  MOCK_BASE_URL: http://mock:8080
+  GROQ_API_KEY: ${GROQ_API_KEY:-}
+  OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+  CEREBRAS_API_KEY: ${CEREBRAS_API_KEY:-}
+  LLM_FAST: ${LLM_FAST:-groq/llama-3.1-8b-instant}
+  LLM_STRONG: ${LLM_STRONG:-groq/llama-3.3-70b-versatile}
+  LLM_FALLBACKS: ${LLM_FALLBACKS:-ollama/qwen2.5:7b-instruct}
+  OLLAMA_API_BASE: ${OLLAMA_API_BASE:-http://host.docker.internal:11434}
+  JWT_SECRET: ${JWT_SECRET:-change-me-to-a-long-random-string-please}
+  CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+  LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+  LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+  LANGFUSE_HOST: ${LANGFUSE_HOST:-https://cloud.langfuse.com}
+  LANGSMITH_API_KEY: ${LANGSMITH_API_KEY:-}
+  LANGSMITH_TRACING: ${LANGSMITH_TRACING:-false}
+  LANGSMITH_PROJECT: ${LANGSMITH_PROJECT:-toolscale}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: toolscale
+      POSTGRES_PASSWORD: toolscale
+      POSTGRES_DB: toolscale
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U toolscale"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+
+  chroma:
+    image: chromadb/chroma:latest
+    volumes: [chromadata:/data]
+
+  mock:
+    build: {context: ., dockerfile: apps/api/Dockerfile}
+    image: toolscale-api:latest
+    environment: {ROLE: mock}
+    ports: ["8080:8080"]
+
+  api:
+    build: {context: ., dockerfile: apps/api/Dockerfile}
+    image: toolscale-api:latest
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_started}
+      chroma: {condition: service_started}
+      mock: {condition: service_started}
+    environment:
+      <<: *api-env
+      RUN_INGEST_ON_START: "1"
+    volumes: [./models:/app/models, ./eval/results:/app/eval/results]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["8000:8000"]
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args: {NEXT_PUBLIC_API_URL: "http://localhost:8000"}
+    depends_on: [api]
+    ports: ["3000:3000"]
+
+  ollama:
+    image: ollama/ollama:latest
+    profiles: [ollama]
+    volumes: [ollama:/root/.ollama]
+    ports: ["11434:11434"]
+
+  langfuse-db:
+    image: postgres:16-alpine
+    profiles: [observability]
+    environment: {POSTGRES_USER: langfuse, POSTGRES_PASSWORD: langfuse, POSTGRES_DB: langfuse}
+    volumes: [lfdb:/var/lib/postgresql/data]
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8
+    profiles: [observability]
+    environment: {CLICKHOUSE_DB: default, CLICKHOUSE_USER: clickhouse, CLICKHOUSE_PASSWORD: clickhouse}
+    volumes: [lfch:/var/lib/clickhouse]
+
+  minio:
+    image: minio/minio:latest
+    profiles: [observability]
+    entrypoint: sh
+    command: -c 'mkdir -p /data/langfuse && minio server --address ":9000" --console-address ":9001" /data'
+    environment: {MINIO_ROOT_USER: minio, MINIO_ROOT_PASSWORD: miniosecret}
+    volumes: [lfminio:/data]
+
+  langfuse-worker: &langfuse
+    image: langfuse/langfuse-worker:3
+    profiles: [observability]
+    depends_on: [langfuse-db, clickhouse, minio, redis]
+    environment: &lfenv
+      DATABASE_URL: postgresql://langfuse:langfuse@langfuse-db:5432/langfuse
+      SALT: toolscale-salt
+      ENCRYPTION_KEY: "0000000000000000000000000000000000000000000000000000000000000000"
+      CLICKHOUSE_MIGRATION_URL: clickhouse://clickhouse:9000
+      CLICKHOUSE_URL: http://clickhouse:8123
+      CLICKHOUSE_USER: clickhouse
+      CLICKHOUSE_PASSWORD: clickhouse
+      CLICKHOUSE_CLUSTER_ENABLED: "false"
+      LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
+      LANGFUSE_S3_EVENT_UPLOAD_REGION: auto
+      LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: minio
+      LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: miniosecret
+      LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://minio:9000
+      LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: "true"
+      LANGFUSE_S3_MEDIA_UPLOAD_BUCKET: langfuse
+      LANGFUSE_S3_MEDIA_UPLOAD_REGION: auto
+      LANGFUSE_S3_MEDIA_UPLOAD_ACCESS_KEY_ID: minio
+      LANGFUSE_S3_MEDIA_UPLOAD_SECRET_ACCESS_KEY: miniosecret
+      LANGFUSE_S3_MEDIA_UPLOAD_ENDPOINT: http://minio:9000
+      LANGFUSE_S3_MEDIA_UPLOAD_FORCE_PATH_STYLE: "true"
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      NEXTAUTH_URL: http://localhost:3001
+      NEXTAUTH_SECRET: toolscale-nextauth-secret
+      LANGFUSE_INIT_ORG_ID: toolscale
+      LANGFUSE_INIT_ORG_NAME: ToolScale
+      LANGFUSE_INIT_PROJECT_ID: toolscale
+      LANGFUSE_INIT_PROJECT_NAME: toolscale
+      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: pk-lf-toolscale-local
+      LANGFUSE_INIT_PROJECT_SECRET_KEY: sk-lf-toolscale-local
+      LANGFUSE_INIT_USER_EMAIL: admin@toolscale.local
+      LANGFUSE_INIT_USER_NAME: admin
+      LANGFUSE_INIT_USER_PASSWORD: toolscale-admin
+
+  langfuse:
+    <<: *langfuse
+    image: langfuse/langfuse:3
+    ports: ["3001:3000"]
+    environment: *lfenv
+
+volumes:
+  pgdata: {}
+  chromadata: {}
+  ollama: {}
+  lfdb: {}
+  lfch: {}
+  lfminio: {}
