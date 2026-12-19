@@ -13,7 +13,7 @@ services:
       - key: EMBED_MOCK
         value: "1"
       - key: RUN_INGEST_ON_START
-        value: "1"
+        value: "0"
       - key: SEED_ON_START
         value: "1"
       - key: PAYPAL_MODE
