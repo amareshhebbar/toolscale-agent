@@ -15,3 +15,5 @@ node_modules/
 out/
 *.zip
 .DS_Store
+
+apps/api/tests/
