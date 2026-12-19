@@ -16,7 +16,7 @@ Built for the Datazoic task "Design a Scalable Agentic System".
 
 The demo runs on a free server. If nobody used it for a while, the first request can take up to a minute while it wakes up.
 
-![Chat with live trace](docs/screenshots/chat.png)
+[Screenshot Photos](#screenshots)
 
 ## In one minute
 
@@ -96,6 +96,10 @@ The two tools the task asked for are ordinary tools in the same list, so the age
 | `system_search` | Answers questions about the system itself | "What tools are available for invoices?", "What's the status of my last request?" |
 
 ![Approval card](docs/screenshots/approval.png)
+
+## ScreenShots
+
+![Screenshot1](./docs/screenshots/Screenshot%20From%202026-12-19%2021-47-46.png) | ![Screenshot2](./docs/screenshots/Screenshot%20From%202026-12-19%2021-47-56.png) | ![Screenshot3](./docs/screenshots/Screenshot%20From%202026-12-19%2021-50-24.png) | ![Screenshot4](./docs/screenshots/Screenshot%20From%202026-12-19%2021-58-47.png)
 
 ## Does it hold up at scale?
 
