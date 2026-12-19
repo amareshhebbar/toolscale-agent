@@ -37,14 +37,14 @@ function Card({ title, right, children, accent }: { title: React.ReactNode; righ
   );
 }
 
-function Item({ e }: { e: StreamEvent }) {
+function Item({ e, total }: { e: StreamEvent; total: number }) {
   const d = e.data || {};
   switch (e.event) {
     case "plan":
-      if (d.reply) return <Card title="Answered directly, no tools needed" />;
-      if (d.clarify) return <Card title="Needs one more detail from you" accent="border-amber/40" />;
+      if (d.reply) return <Card title="Planner: no API call needed, answering directly" />;
+      if (d.clarify) return <Card title="Planner: one detail is missing, asking you" accent="border-amber/40" />;
       return (
-        <Card title={<span className="font-medium">Plan with {(d.steps || []).length} steps</span>}>
+        <Card title={<span className="font-medium">Planner split the request into {(d.steps || []).length} step{(d.steps || []).length === 1 ? "" : "s"}</span>}>
           <ol className="mt-2 space-y-1.5">
             {(d.steps || []).map((s: any) => (
               <li key={s.id} className="flex gap-2 text-[12.5px] text-muted">
@@ -63,7 +63,7 @@ function Item({ e }: { e: StreamEvent }) {
       const max = Math.max(...c.map((x: any) => x.score || 0), 0.0001);
       return (
         <Card
-          title={<span>Search for <span className="font-mono text-[11.5px] text-peri">{d.step}</span>{d.retry ? " again" : ""}</span>}
+          title={<span>Router: top 8 of {total ? total.toLocaleString() : "all"} tools for <span className="font-mono text-[11.5px] text-peri">{d.step}</span>{d.retry ? " (new search)" : ""}</span>}
           right={d.timings?.cache_hit ? <Badge tone="ok">cached</Badge> : d.timings?.total_ms ? <span>{Math.round(d.timings.total_ms)} ms</span> : null}
         >
           <div className="mt-2 space-y-1">
@@ -81,19 +81,19 @@ function Item({ e }: { e: StreamEvent }) {
     }
     case "validation":
       return (
-        <Card title="Arguments did not match the schema" right={<Badge tone="warn">fixing</Badge>} accent="border-amber/40">
+        <Card title="Schema check failed, model is fixing the arguments" right={<Badge tone="warn">fixing</Badge>} accent="border-amber/40">
           <Details label="Errors" value={d.errors} />
         </Card>
       );
     case "selection":
       return (
-        <Card title={<span>Chose <span className="font-mono text-[12px] text-text">{d.tool_id}</span></span>} right={<Badge tone={effectTone(d.side_effect)}>{d.side_effect}</Badge>}>
+        <Card title={<span>Model picked <span className="font-mono text-[12px] text-text">{d.tool_id}</span></span>} right={<Badge tone={effectTone(d.side_effect)}>{d.side_effect}</Badge>}>
           {d.reason && <p className="mt-1 text-[12px] text-dim">{d.reason}</p>}
           <Details label="Arguments" value={d.args} />
         </Card>
       );
     case "confirmation_required":
-      return <Card title="Waiting for your approval" right={<Badge tone="warn">paused</Badge>} accent="border-amber/50" />;
+      return <Card title="Paused: this call moves money or deletes data" right={<Badge tone="warn">paused</Badge>} accent="border-amber/50" />;
     case "confirmation_result":
       return (
         <Card
@@ -104,7 +104,7 @@ function Item({ e }: { e: StreamEvent }) {
     case "tool_result":
       return (
         <Card
-          title={<span>Called <span className="font-mono text-[12px] text-text">{d.tool_id}</span></span>}
+          title={<span>HTTP call <span className="font-mono text-[12px] text-text">{d.tool_id}</span></span>}
           right={
             <>
               <span>{d.latency_ms} ms</span>
@@ -123,7 +123,7 @@ function Item({ e }: { e: StreamEvent }) {
         </Card>
       );
     case "repair":
-      return <Card title="Fixing the call from the API error" right={<Badge tone="warn">repair</Badge>} accent="border-amber/40"><p className="mt-1 text-[12px] text-amber">{d.error}</p></Card>;
+      return <Card title="API returned an error, model is fixing the call" right={<Badge tone="warn">repair</Badge>} accent="border-amber/40"><p className="mt-1 text-[12px] text-amber">{d.error}</p></Card>;
     case "error":
       return <Card title="Request failed" accent="border-rose/50"><p className="mt-1 text-[12px] text-rose">{d.error}</p></Card>;
     case "done":
@@ -139,13 +139,13 @@ function Item({ e }: { e: StreamEvent }) {
   }
 }
 
-export default function Trace({ events }: { events: StreamEvent[] }) {
+export default function Trace({ events, total = 0 }: { events: StreamEvent[]; total?: number }) {
   if (!events.length)
     return <p className="px-4 py-4 text-[13px] leading-relaxed text-dim">Each request shows its plan, the tools the search found, the tool picked, every API call, repairs and approvals here.</p>;
   return (
     <div className="space-y-2.5 p-3">
       {events.map((e, i) => (
-        <Item key={i} e={e} />
+        <Item key={i} e={e} total={total} />
       ))}
     </div>
   );

@@ -235,10 +235,13 @@ export default function Chat() {
           <div className="flex flex-1 flex-col items-center justify-center overflow-y-auto px-5 py-10">
             <h1 className="max-w-3xl text-center font-display text-[42px] font-semibold leading-[1.05] tracking-tight md:text-[60px]">
               Ask once.
-              <span className="block text-muted">The right API out of {total ? total.toLocaleString() : "thousands"}.</span>
+              <span className="block text-muted">The agent finds the right API out of {total ? total.toLocaleString() : "thousands"}.</span>
             </h1>
-            <p className="mt-4 max-w-xl text-center text-[15px] leading-relaxed text-muted">
-              Plain English in, real API calls out. PayPal runs in {mode || "sandbox"} mode. Stripe, GitHub, Twilio and Slack are simulated from their specs. Anything that moves money waits for your approval.
+            <p className="mt-5 max-w-2xl text-center text-[15px] leading-relaxed text-muted">
+              Type a request in plain English. The agent splits it into steps, searches all {total ? total.toLocaleString() : ""} tools for the 8 that fit each step, fills the arguments, calls the API and answers with real ids.
+            </p>
+            <p className="mt-2 max-w-2xl text-center text-[13.5px] leading-relaxed text-dim">
+              {mode === "mock" ? "PayPal calls go to a built in PayPal mock." : "PayPal calls go to the real PayPal sandbox."} Stripe, GitHub, Twilio and Slack calls go to a server that answers from their API specs. Anything that moves money or deletes data waits for your approval.
             </p>
             <div className="mt-8 w-full max-w-3xl">
               <Composer value={input} setValue={setInput} onSend={() => send(input)} busy={busy} big />
@@ -249,9 +252,9 @@ export default function Chat() {
             <p className="mt-5 text-[12.5px] text-dim">Hover a row to pause it. Click a question to ask it.</p>
             {sources && (
               <p className="mt-6 max-w-2xl text-center text-[13.5px] leading-relaxed text-muted">
-                <span className="text-mint">{(sources.by_origin.given || 0).toLocaleString()} tools</span> come from the{" "}
-                <a href={sources.sources.find((x: any) => x.key === "task")?.url} target="_blank" rel="noreferrer" className="text-peri hover:underline">PayPal Postman collection given in the task</a>.{" "}
-                {(sources.by_origin.added || 0).toLocaleString()} more were added from public API specs to test scale.{" "}
+                {sources.total.toLocaleString()} tools ={" "}
+                <a href={sources.sources.find((x: any) => x.key === "task")?.url} target="_blank" rel="noreferrer" className="text-mint hover:underline">{(sources.by_origin.given || 0).toLocaleString()} from the PayPal Postman collection in the task</a>
+                {" "}+ {(sources.by_origin.added || 0).toLocaleString()} from 4 public API specs I added to test scale + {sources.by_origin.built || 0} built in.{" "}
                 <a href="/tools/#sources" className="text-peri hover:underline">See every source</a>
               </p>
             )}
@@ -320,14 +323,14 @@ export default function Chat() {
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <div>
               <div className="font-display text-[15px] font-semibold">Live trace</div>
-              <div className="text-[12px] text-dim">{events.length ? `${progress.candidates} candidates checked, ${progress.used.length} tools called` : "Waiting for a question"}</div>
+              <div className="text-[12px] text-dim">{events.length ? `${progress.used.length} of ${total.toLocaleString()} tools called so far` : "Every step of the next request shows here"}</div>
             </div>
             <button onClick={() => setTraceOpen(false)} className="rounded-md px-2 py-1 text-[12.5px] text-muted hover:bg-raised hover:text-text">
               Hide
             </button>
           </div>
           <div className="flex-1 overflow-y-auto">
-            <Trace events={events} />
+            <Trace events={events} total={total} />
           </div>
         </aside>
       ) : (

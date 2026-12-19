@@ -50,7 +50,7 @@ export default function Login() {
           <span className="block text-muted">Thousands of APIs behind it.</span>
         </h1>
         <p className="mt-4 max-w-lg text-[15.5px] leading-relaxed text-muted">
-          ToolScale reads your question, finds the few tools that fit among {total ? total.toLocaleString() : "thousands of"} API operations, calls them, and asks before it moves any money.
+          ToolScale is a chat agent over {total ? total.toLocaleString() : "thousands of"} API operations. For each step of your request it searches them, gives the model the best 8, and calls the API. Anything that moves money asks you first.
         </p>
 
         <button onClick={guest} disabled={busy} className="mt-8 w-full rounded-2xl bg-peri px-6 py-4 text-left font-display text-[20px] font-semibold text-ink hover:brightness-110 disabled:opacity-60">

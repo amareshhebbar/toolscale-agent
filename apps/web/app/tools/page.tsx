@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
+import { CODE, code } from "@/lib/repo";
 
 const ORIGIN: Record<string, { label: string; chip: string }> = {
   given: { label: "From the task", chip: "bg-mint/15 text-mint" },
@@ -45,16 +46,28 @@ export default function Tools() {
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-10">
-      <h1 className="font-display text-[40px] font-semibold leading-tight tracking-tight">Every tool the agent can use</h1>
-      <p className="mt-2 max-w-2xl text-[15px] text-muted">
-        {stats ? `${stats.total.toLocaleString()} operations in ${services.length} services and ${stats.groups} groups.` : "Loading the registry."} All of them were generated from the PayPal Postman collection and public OpenAPI specs. Type a question to rank them the same way the agent does.
+      <h1 className="font-display text-[40px] font-semibold leading-tight tracking-tight">{stats ? stats.total.toLocaleString() : ""} tools, all generated from API specs</h1>
+      <p className="mt-3 max-w-3xl text-[15.5px] leading-relaxed text-muted">
+        A tool here is one API operation: a method, a path and a JSON schema for its arguments. A parser builds them from Postman and OpenAPI files. None is hand written.
+      </p>
+      <p className="mt-2 max-w-3xl text-[15.5px] leading-relaxed text-muted">
+        The model never sees this full list. For each step of a request, a search ranks all of them and the model gets only the top 8. Type a request in the search box below to see that ranking.
       </p>
 
       {sources && (
         <section id="sources" className="mt-8">
-          <h2 className="font-display text-[22px] font-semibold">Where the tools come from</h2>
-          <p className="mt-1 max-w-2xl text-[14px] text-muted">
-            The task gave one dataset: the PayPal Postman collection. That gives {(sources.by_origin.given || 0).toLocaleString()} tools. I added {(sources.by_origin.added || 0).toLocaleString()} more from public API specs to prove the design holds at thousands of tools, plus {sources.by_origin.built || 0} built in tools.
+          <h2 className="font-display text-[22px] font-semibold">Where the {sources.total.toLocaleString()} come from</h2>
+          <p className="mt-2 font-mono text-[14px] text-text">
+            <span className="text-mint">{(sources.by_origin.given || 0).toLocaleString()} given in the task</span>
+            <span className="text-dim"> + </span>
+            <span className="text-peri">{(sources.by_origin.added || 0).toLocaleString()} added by me</span>
+            <span className="text-dim"> + </span>
+            <span className="text-amber">{sources.by_origin.built || 0} built in</span>
+            <span className="text-dim"> = </span>
+            {sources.total.toLocaleString()}
+          </p>
+          <p className="mt-2 max-w-3xl text-[14px] leading-relaxed text-muted">
+            The task gave one dataset, the PayPal Postman collection, and asked how the design would scale to hundreds of APIs from many services. So I added four public API specs and measured it. Each card links to the original file and to the code that parses it.
           </p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {sources.sources.map((s: any) => (
@@ -73,11 +86,16 @@ export default function Tools() {
                 <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
                   {s.url && (
                     <a href={s.url} target="_blank" rel="noreferrer" className="text-peri hover:underline">
-                      Open the source
+                      Original file
+                    </a>
+                  )}
+                  {s.code && (
+                    <a href={code(s.code)} target="_blank" rel="noreferrer" className="text-peri hover:underline">
+                      Code on GitHub
                     </a>
                   )}
                   <button onClick={() => { setOrigin(s.origin); setService(""); }} className="text-muted hover:text-text">
-                    Show these tools
+                    List these tools
                   </button>
                 </div>
               </div>
@@ -89,7 +107,7 @@ export default function Tools() {
       <input
         value={q}
         onChange={(e) => setQ(e.target.value)}
-        placeholder="For example: refund a captured payment"
+        placeholder="Type a request, for example: refund a captured payment"
         className="mt-7 w-full rounded-2xl border border-line bg-panel px-5 py-4 text-[17px] text-text outline-none placeholder:text-dim focus:border-peri"
       />
 
@@ -119,7 +137,7 @@ export default function Tools() {
       {err && <div className="mt-4 rounded-xl border border-rose/40 bg-rose/5 px-4 py-3 text-[13.5px] text-rose">{err}</div>}
 
       <p className="mt-6 text-[13px] text-dim">
-        {origin ? `${ORIGIN[origin].label}. ` : ""}{q ? `Top ${data.items.length} by hybrid search${data.timings ? `, ranked in ${data.timings.total_ms.toFixed(1)} ms` : ""}` : `${data.total.toLocaleString()} tools match, showing the first 60`}
+        {origin ? `${ORIGIN[origin].label}. ` : ""}{q ? `Top ${data.items.length} for this request, ranked by keyword search plus vector search plus rerank${data.timings ? ` in ${data.timings.total_ms.toFixed(1)} ms` : ""}. The agent would show the model the first 8.` : `${data.total.toLocaleString()} tools match the filters. Showing the first 60. Click a row for its full schema.`}
       </p>
 
       <div className="mt-2 overflow-x-auto rounded-2xl border border-line">
@@ -174,9 +192,9 @@ export default function Tools() {
               {detail.method} {detail.base_url}
               {detail.path}
             </div>
-            <h3 className="mt-6 font-display text-[16px] font-semibold">Arguments</h3>
+            <h3 className="mt-6 font-display text-[16px] font-semibold">Argument schema (what the model must fill)</h3>
             <pre className="mt-2 max-h-[45vh] overflow-auto rounded-xl border border-line bg-ink p-3 font-mono text-[12px] leading-relaxed text-muted">{JSON.stringify(detail.params, null, 2)}</pre>
-            <h3 className="mt-6 font-display text-[16px] font-semibold">Questions it is indexed with</h3>
+            <h3 className="mt-6 font-display text-[16px] font-semibold">Example requests stored with this tool for search</h3>
             <ul className="mt-2 space-y-1.5">
               {(detail.examples || []).map((x: string) => (
                 <li key={x} className="rounded-lg bg-ink px-3 py-2 text-[13.5px] text-muted">{x}</li>
