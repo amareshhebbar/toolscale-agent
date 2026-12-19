@@ -41,7 +41,7 @@ dependencies = [
 
 [project.optional-dependencies]
 train = ["sentence-transformers>=3.0", "torch>=2.2", "optimum[onnxruntime]>=1.20", "datasets>=2.19", "accelerate>=0.30"]
-dev = ["pytest>=8", "pytest-asyncio>=0.23", "respx>=0.21", "fakeredis>=2.23"]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "respx>=0.21", "fakeredis>=2.23", "onnx>=1.16"]
 
 [project.scripts]
 toolscale = "toolscale.cli:main"
