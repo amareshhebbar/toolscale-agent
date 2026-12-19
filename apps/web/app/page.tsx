@@ -92,6 +92,7 @@ export default function Chat() {
   const [traceOpen, setTraceOpen] = useState(true);
   const [total, setTotal] = useState(0);
   const [sources, setSources] = useState<any>(null);
+  const [waking, setWaking] = useState(false);
   const { groups, mode } = useExamples();
   const progress = useProgress(events, total);
   const bottom = useRef<HTMLDivElement>(null);
@@ -105,9 +106,23 @@ export default function Chat() {
       return;
     }
     setGuest(isGuest());
-    api("/health").then((h) => setTotal(h.tools)).catch(() => {});
-    api("/tools/sources").then(setSources).catch(() => {});
-    loadThreads().catch((e) => setErr(e.message));
+    let stop = false;
+    const ping = () =>
+      api("/health")
+        .then((h) => {
+          setTotal(h.tools);
+          setWaking(false);
+          api("/tools/sources").then(setSources).catch(() => {});
+        })
+        .catch(() => {
+          setWaking(true);
+          if (!stop) setTimeout(ping, 5000);
+        });
+    ping();
+    loadThreads().catch(() => {});
+    return () => {
+      stop = true;
+    };
   }, [loadThreads]);
 
   useEffect(() => {
@@ -160,7 +175,7 @@ export default function Chat() {
       await stream("/chat", { message: text, thread_id: tid }, handle);
       await loadThreads();
     } catch (x: any) {
-      setErr(x.message);
+      setErr(x.message === "Failed to fetch" ? "Lost the connection to the server. On the free tier it may be waking up or restarting. Wait a minute and send again." : x.message);
     } finally {
       setBusy(false);
     }
@@ -228,6 +243,12 @@ export default function Chat() {
           <div className="border-b border-amber/30 bg-amber/5 px-5 py-2 text-[13px] text-text">
             You are not logged in, so your chats are not stored in the database. They live only in server memory and are cleared when the server restarts.{" "}
             <a href="/login/" className="text-amber underline underline-offset-2">Log in to keep them</a>
+          </div>
+        )}
+
+        {waking && (
+          <div className="border-b border-peri/30 bg-peri/5 px-5 py-2 text-[13px] text-text">
+            The server is waking up. On the free tier this takes up to a minute. This page connects on its own when it is ready.
           </div>
         )}
 

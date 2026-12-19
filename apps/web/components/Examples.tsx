@@ -22,16 +22,36 @@ const TONE: Record<string, string> = {
   "Safety demo": "bg-rose",
 };
 
+const FALLBACK: Group[] = [
+  { group: "The three task questions", items: [{ q: "Send an invoice for $50 to bob@example.com for web design" }, { q: "What was my total sales volume last month?" }, { q: "Is there a dispute open from user_123?" }] },
+  { group: "Invoices", items: [{ q: "Show my 5 most recent invoices" }, { q: "Create a draft invoice to sam@example.com for 2 hours of consulting at $40 per hour" }] },
+  { group: "Payments and refunds", items: [{ q: "Create a $30 checkout order for a hoodie and give me the approval link" }] },
+  { group: "Reports", items: [{ q: "List my PayPal transactions from the last 7 days" }, { q: "What is my PayPal balance?" }] },
+  { group: "Other services (simulated APIs)", items: [{ q: "Create a GitHub issue in acme/api titled Login bug" }, { q: "Text +15551234567 saying your order shipped, using Twilio" }, { q: "Post Deploy done to the Slack channel general" }] },
+  { group: "Docs questions (RAG tool)", items: [{ q: "How do PayPal refunds work and how long do I have?" }, { q: "What does UNPROCESSABLE_ENTITY mean in PayPal?" }] },
+  { group: "System questions (System Search tool)", items: [{ q: "What tools are available for managing invoices?" }, { q: "What's the status of my last request?" }, { q: "Is anything waiting for my approval?" }] },
+];
+
 export function useExamples() {
-  const [groups, setGroups] = useState<Group[]>([]);
+  const [groups, setGroups] = useState<Group[]>(FALLBACK);
   const [mode, setMode] = useState("");
   useEffect(() => {
-    api("/examples")
-      .then((r) => {
-        setGroups(r.groups || []);
-        setMode(r.paypal_mode || "");
-      })
-      .catch(() => setGroups([]));
+    let stop = false;
+    let tries = 0;
+    const load = () =>
+      api("/examples")
+        .then((r) => {
+          if (r.groups?.length) setGroups(r.groups);
+          setMode(r.paypal_mode || "");
+        })
+        .catch(() => {
+          tries += 1;
+          if (!stop && tries < 30) setTimeout(load, 5000);
+        });
+    load();
+    return () => {
+      stop = true;
+    };
   }, []);
   return { groups, mode };
 }
