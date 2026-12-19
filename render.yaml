@@ -1,56 +1,56 @@
 services:
   - type: web
-    name: toolscale-mock
-    runtime: docker
-    dockerfilePath: ./apps/api/Dockerfile
-    dockerContext: .
-    plan: starter
-    healthCheckPath: /health
-    envVars:
-      - key: ROLE
-        value: mock
-
-  - type: web
     name: toolscale-api
     runtime: docker
     dockerfilePath: ./apps/api/Dockerfile
     dockerContext: .
-    plan: starter
+    plan: free
+    region: singapore
     healthCheckPath: /health
     envVars:
       - key: ROLE
         value: api
+      - key: EMBED_MOCK
+        value: "1"
+      - key: RUN_INGEST_ON_START
+        value: "1"
+      - key: SEED_ON_START
+        value: "1"
+      - key: PAYPAL_MODE
+        value: sandbox
+      - key: PAYPAL_CLIENT_ID
+        sync: false
+      - key: PAYPAL_CLIENT_SECRET
+        sync: false
+      - key: SANDBOX_TEST_CARD
+        sync: false
+      - key: SANDBOX_CARD_EXPIRY
+        value: "2030-12"
       - key: DATABASE_URL
         fromDatabase: {name: toolscale-db, property: connectionString}
       - key: CHECKPOINT_URL
         fromDatabase: {name: toolscale-db, property: connectionString}
       - key: REDIS_URL
-        fromService: {type: keyvalue, name: toolscale-kv, property: connectionString}
-      - key: MOCK_BASE_URL
-        fromService: {type: web, name: toolscale-mock, property: hostport}
-      - key: PAYPAL_MOCK_URL
-        fromService: {type: web, name: toolscale-mock, property: hostport}
-      - key: RUN_INGEST_ON_START
-        value: "1"
+        sync: false
+      - key: REDIS_MAX_MB
+        value: "24"
+      - key: RETRIEVAL_CACHE_TTL
+        value: "1800"
       - key: VECTOR_STORE
         value: pinecone
       - key: PINECONE_API_KEY
         sync: false
-      - key: PAYPAL_MODE
-        value: mock
-      - key: PAYPAL_CLIENT_ID
-        sync: false
-      - key: PAYPAL_CLIENT_SECRET
-        sync: false
+      - key: PINECONE_INDEX
+        value: toolscale
       - key: GROQ_API_KEY
         sync: false
-      - key: OPENROUTER_API_KEY
+      - key: LLM_FAST
+        value: groq/llama-3.1-8b-instant
+      - key: LLM_STRONG
+        value: groq/llama-3.3-70b-versatile
+      - key: AICREDITS_API_KEY
         sync: false
       - key: LLM_FALLBACKS
-        value: openrouter/meta-llama/llama-3.3-70b-instruct
-      - key: JWT_SECRET
-        generateValue: true
-      - key: CORS_ORIGINS
         sync: false
       - key: LANGFUSE_PUBLIC_KEY
         sync: false
@@ -58,27 +58,38 @@ services:
         sync: false
       - key: LANGFUSE_HOST
         value: https://cloud.langfuse.com
+      - key: LANGSMITH_API_KEY
+        sync: false
+      - key: LANGSMITH_TRACING
+        value: "true"
+      - key: LANGSMITH_PROJECT
+        value: toolscale
+      - key: PUBLIC_TRACES
+        value: "1"
+      - key: GUEST_ENABLED
+        value: "1"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false
 
   - type: web
     name: toolscale-web
-    runtime: node
+    runtime: static
     rootDir: apps/web
-    plan: starter
-    buildCommand: npm ci && npm run build && cp -r .next/static .next/standalone/.next/ && cp -r public .next/standalone/
-    startCommand: HOSTNAME=0.0.0.0 node .next/standalone/server.js
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./out
     envVars:
+      - key: NEXT_OUTPUT
+        value: export
       - key: NEXT_PUBLIC_API_URL
         sync: false
       - key: NEXT_TELEMETRY_DISABLED
         value: "1"
 
-  - type: keyvalue
-    name: toolscale-kv
-    plan: free
-    ipAllowList: []
-
 databases:
   - name: toolscale-db
     plan: free
+    region: singapore
     databaseName: toolscale
     user: toolscale

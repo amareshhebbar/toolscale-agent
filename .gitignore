@@ -12,5 +12,6 @@ eval/results/20*/
 router/data/
 node_modules/
 .next/
+out/
 *.zip
 .DS_Store

@@ -1,0 +1,18 @@
+name: keep render awake
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: ping api health
+        env:
+          API_URL: ${{ secrets.API_URL }}
+        run: |
+          if [ -z "$API_URL" ]; then echo "set the API_URL repository secret"; exit 0; fi
+          curl -sS --max-time 120 --retry 3 --retry-delay 20 "$API_URL/health" -o /dev/null -w "%{http_code}\n"
