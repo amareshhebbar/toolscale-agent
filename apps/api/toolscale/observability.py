@@ -78,3 +78,70 @@ def flush() -> None:
             get_client().flush()
         except Exception:
             pass
+
+
+class TraceHolder:
+    def __init__(self) -> None:
+        self.langfuse_id = ""
+        self.langfuse_url = ""
+        self.langsmith_run_id = ""
+        self.langsmith_url = ""
+
+    async def share(self, public: bool) -> None:
+        if not public or not self.langsmith_run_id or self.langsmith_url:
+            return
+        try:
+            import asyncio
+
+            from langsmith import Client
+
+            self.langsmith_url = await asyncio.wait_for(asyncio.to_thread(Client().share_run, self.langsmith_run_id), timeout=8)
+        except Exception:
+            self.langsmith_url = ""
+
+    def links(self) -> dict[str, str]:
+        return {k: v for k, v in (("langfuse", self.langfuse_url), ("langsmith", self.langsmith_url)) if v}
+
+
+class root_trace:
+    def __init__(self, name: str, inputs: dict[str, Any], public: bool = True):
+        self.name = name
+        self.inputs = inputs
+        self.public = public
+        self.holder = TraceHolder()
+        self.stack: list[Any] = []
+
+    def __enter__(self) -> TraceHolder:
+        if _LANGFUSE:
+            try:
+                from langfuse import get_client
+
+                lf = get_client()
+                cm = lf.start_as_current_observation(name=self.name, as_type="agent", input=self.inputs)
+                cm.__enter__()
+                self.stack.append(cm)
+                self.holder.langfuse_id = lf.get_current_trace_id() or ""
+                if self.public:
+                    lf.set_current_trace_as_public()
+                self.holder.langfuse_url = lf.get_trace_url(trace_id=self.holder.langfuse_id) or ""
+            except Exception:
+                pass
+        if _LANGSMITH:
+            try:
+                import langsmith
+
+                cm = langsmith.trace(name=self.name, run_type="chain", inputs=self.inputs)
+                rt = cm.__enter__()
+                self.stack.append(cm)
+                self.holder.langsmith_run_id = str(rt.id)
+            except Exception:
+                pass
+        return self.holder
+
+    def __exit__(self, *exc: Any) -> None:
+        while self.stack:
+            cm = self.stack.pop()
+            try:
+                cm.__exit__(None, None, None)
+            except Exception:
+                pass
