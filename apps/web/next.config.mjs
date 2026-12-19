@@ -1,7 +1,7 @@
 const exportMode = process.env.NEXT_OUTPUT === "export";
 
-const nextConfig = exportMode
-  ? { output: "export", trailingSlash: true, reactStrictMode: true }
-  : { output: "standalone", reactStrictMode: true };
+const base = { reactStrictMode: true, devIndicators: false };
+
+const nextConfig = exportMode ? { ...base, output: "export", trailingSlash: true } : { ...base, output: "standalone" };
 
 export default nextConfig;
