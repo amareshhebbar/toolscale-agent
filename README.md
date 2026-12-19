@@ -100,7 +100,7 @@ The two tools the task asked for are ordinary tools in the same registry:
 | Groq | Main LLM (gpt-oss 120B to plan and select, gpt-oss 20B to answer) | Free and very fast |
 | AI Credits | Fallback LLM when Groq rate limits | OpenAI compatible gateway, pay in rupees |
 | Ollama | Local LLM for offline development | Runs on the laptop, no keys |
-| LiteLLM | One interface for all LLM providers, with fallback | Switching provider is one setting |
+| Own OpenAI compatible client | One small httpx client for Groq, AI Credits and Ollama, with fallback | LiteLLM added 130 MB, too much for a 512 MB free server |
 | BM25 | Keyword search over tool cards | API names are exact words that embeddings blur |
 | Pinecone | Vector search over tool cards in production | Hosted, so the free server needs no disk |
 | ChromaDB | Vector search locally in Docker | Zero setup |

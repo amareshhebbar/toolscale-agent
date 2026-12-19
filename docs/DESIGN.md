@@ -114,7 +114,7 @@ Per turn, the graph resets `plan` and `results` but keeps `messages`, so follow 
 3. **Retrieval cost grows slowly.** At 3,649 tools a full hybrid search with rerank takes about 12 ms at p50 on two CPU cores. A vector database with metadata filters handles hundreds of thousands of tools the same way.
 4. **The API is stateless.** All state lives in Postgres and Redis, so API instances scale horizontally.
 5. **LLM calls per request are bounded.** One plan call, one select call per step (plus at most 2 repairs), one answer call. Steps run in parallel.
-6. **Providers can fail over.** LiteLLM wraps Groq, OpenRouter, Cerebras and Ollama behind one interface. On a rate limit the next model in `LLM_FALLBACKS` is used.
+6. **Providers can fail over.** A small OpenAI compatible client talks to Groq, AI Credits, OpenRouter, Cerebras and Ollama. On a rate limit the next model in `LLM_FALLBACKS` is used.
 
 ## 8. Error handling
 
@@ -163,7 +163,7 @@ Other choices:
 
 | Choice | Why | Trade off |
 |---|---|---|
-| LiteLLM over provider SDKs | One interface for Groq, OpenRouter, Cerebras, Ollama, with fallbacks | One more dependency |
+| Own OpenAI compatible client over LiteLLM | All providers speak the same chat completions API. LiteLLM added about 130 MB of memory, which crashed the 512 MB free server | Provider quirks are handled by hand |
 | JSON outputs instead of native function calling | Works the same on every provider, including small Ollama models | Slightly more parsing code (handled, with one retry) |
 | Chroma locally, Pinecone on Render | Chroma needs nothing in Docker. Pinecone is hosted, so Render needs no disk | Two adapters behind one interface |
 | Fine tuned small models in ONNX int8 | Accurate on this domain, runs on CPU in a 512 MB instance | Needs a GPU once to train (free Kaggle) |

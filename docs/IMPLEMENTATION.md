@@ -222,7 +222,7 @@ In the Redis Cloud console, also set the database eviction policy to `volatile-l
 | `apps/api/toolscale/demo` | Sandbox seed and the example questions served to the UI |
 | `apps/api/toolscale/api` | FastAPI routes, JWT and guest auth, SSE runner with trace links |
 | `apps/api/toolscale/db` | SQLAlchemy models, Postgres repository, in memory repository for guests |
-| `apps/api/toolscale/llm` | LiteLLM client with provider fallback, AI Credits provider, fake LLM for tests |
+| `apps/api/toolscale/llm` | OpenAI compatible httpx client with provider fallback, AI Credits provider, fake LLM for tests |
 | `apps/api/toolscale/evals` | Benchmark runner, metrics and charts |
 | `apps/api/toolscale/cli.py` | `toolscale` command |
 | `apps/api/tests` | Test suite |
