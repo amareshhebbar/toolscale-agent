@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { api, getToken, setToken } from "@/lib/api";
+import { api, getToken, isGuest, setToken } from "@/lib/api";
 
 export default function Nav() {
   const path = usePathname();
@@ -10,7 +10,7 @@ export default function Nav() {
   const [health, setHealth] = useState<any>(null);
   useEffect(() => {
     api("/health").then(setHealth).catch(() => setHealth(null));
-    if (getToken()) api("/auth/me").then((m) => setEmail(m.email)).catch(() => {});
+    if (getToken()) api("/auth/me").then((m) => setEmail(m.guest || isGuest() ? "Guest (not saved)" : m.email)).catch(() => {});
   }, [path]);
   const links = [
     ["/", "Chat"],
@@ -41,7 +41,7 @@ export default function Nav() {
               window.location.href = "/login";
             }}
           >
-            {email} · Log out
+            {email} · {email.startsWith("Guest") ? "Exit" : "Log out"}
           </button>
         ) : (
           path !== "/login" && <Link href="/login">Log in</Link>

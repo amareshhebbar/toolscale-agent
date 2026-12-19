@@ -71,7 +71,19 @@ function Item({ e }: { e: StreamEvent }) {
     case "done":
       return (
         <div className="tr muted">
-          Done · {d.status} · {d.latency_ms} ms {d.trace_url ? <a href={d.trace_url} target="_blank">trace</a> : null}
+          Done · {d.status} · {d.latency_ms} ms
+          {d.trace_links?.langfuse && (
+            <>
+              {" · "}
+              <a href={d.trace_links.langfuse} target="_blank" rel="noreferrer">Langfuse trace</a>
+            </>
+          )}
+          {d.trace_links?.langsmith && (
+            <>
+              {" · "}
+              <a href={d.trace_links.langsmith} target="_blank" rel="noreferrer">LangSmith trace</a>
+            </>
+          )}
         </div>
       );
     default:

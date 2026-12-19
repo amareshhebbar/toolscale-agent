@@ -1,20 +1,13 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, getToken, stream, type StreamEvent } from "@/lib/api";
+import { api, getToken, isGuest, stream, type StreamEvent } from "@/lib/api";
 import Trace from "@/components/Trace";
 import ConfirmCard from "@/components/ConfirmCard";
+import Examples, { useExamples } from "@/components/Examples";
 
 type Msg = { role: string; content: string };
 
-const EXAMPLES = [
-  "Send an invoice for $50 to bob@example.com for web design",
-  "What was my total sales volume last month?",
-  "Is there a dispute open from user_123?",
-  "Refund 20 dollars on capture CAP-1001",
-  "How do PayPal refunds work?",
-  "What tools are available for managing invoices?",
-  "What's the status of my last request?",
-];
+
 
 export default function Chat() {
   const [threads, setThreads] = useState<any[]>([]);
@@ -25,6 +18,9 @@ export default function Chat() {
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [guest, setGuest] = useState(false);
+  const [showEx, setShowEx] = useState(false);
+  const { groups, mode } = useExamples();
   const bottom = useRef<HTMLDivElement>(null);
 
   const loadThreads = useCallback(async () => setThreads(await api("/threads")), []);
@@ -34,6 +30,7 @@ export default function Chat() {
       window.location.href = "/login";
       return;
     }
+    setGuest(isGuest());
     loadThreads().catch((e) => setErr(e.message));
   }, [loadThreads]);
 
@@ -59,6 +56,7 @@ export default function Chat() {
 
   async function send(text: string) {
     if (!text.trim() || busy) return;
+    setShowEx(false);
     setBusy(true);
     setErr("");
     setPending(null);
@@ -125,18 +123,19 @@ export default function Chat() {
         ))}
       </aside>
       <section className="conversation">
+        {guest && (
+          <div className="banner">
+            You are not logged in, so your chats are not stored in the database. They stay only in server memory and are cleared when the server restarts.{" "}
+            <a href="/login">Log in to keep them</a>
+          </div>
+        )}
         <div className="messages">
           {!msgs.length && (
             <div className="empty">
               <h2>Ask in plain English</h2>
               <p className="muted">The agent finds the right API among thousands, fills the arguments, asks before moving money, and shows every step on the right.</p>
-              <div className="chips">
-                {EXAMPLES.map((x) => (
-                  <button key={x} className="chip" onClick={() => send(x)}>
-                    {x}
-                  </button>
-                ))}
-              </div>
+              {mode && <p className="small muted">PayPal is running in <b>{mode}</b> mode. Other services use simulated APIs.</p>}
+              <Examples groups={groups} onPick={send} />
             </div>
           )}
           {msgs.map((m, i) => (
@@ -149,6 +148,11 @@ export default function Chat() {
           {err && <div className="error">{err}</div>}
           <div ref={bottom} />
         </div>
+        {showEx && (
+          <div className="ex-popover">
+            <Examples groups={groups} onPick={send} compact />
+          </div>
+        )}
         <form
           className="composer"
           onSubmit={(e) => {
@@ -156,6 +160,9 @@ export default function Chat() {
             send(input);
           }}
         >
+          <button type="button" className="ghost" onClick={() => setShowEx(!showEx)} disabled={busy}>
+            Examples
+          </button>
           <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Send an invoice, check disputes, total last month's sales..." disabled={busy} />
           <button className="primary" disabled={busy || !input.trim()}>
             Send

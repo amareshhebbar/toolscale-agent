@@ -11,11 +11,25 @@ export function getToken(): string {
   }
 }
 
-export function setToken(token: string) {
+export function setToken(token: string, guest = false) {
   try {
-    if (token) localStorage.setItem("ts_token", token);
-    else localStorage.removeItem("ts_token");
+    if (token) {
+      localStorage.setItem("ts_token", token);
+      localStorage.setItem("ts_guest", guest ? "1" : "0");
+    } else {
+      localStorage.removeItem("ts_token");
+      localStorage.removeItem("ts_guest");
+    }
   } catch {}
+}
+
+export function isGuest(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return localStorage.getItem("ts_guest") === "1";
+  } catch {
+    return false;
+  }
 }
 
 export async function api<T = any>(path: string, init: RequestInit = {}): Promise<T> {
