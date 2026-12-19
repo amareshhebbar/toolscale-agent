@@ -109,6 +109,43 @@ def cmd_kb_fetch(args: argparse.Namespace) -> None:
     log.info("saved %d cleaned docs", n)
 
 
+async def cmd_seed(args: argparse.Namespace) -> None:
+    from toolscale.demo.seed import seed
+    from toolscale.factory import build_deps
+
+    s = get_settings()
+    deps = await build_deps(s)
+    data = await seed(deps)
+    await deps.executor.close()
+    print(json.dumps(data, indent=1))
+
+
+async def cmd_redis(args: argparse.Namespace) -> None:
+    from toolscale.retrieval.cache import Cache
+
+    s = get_settings()
+    if not s.redis_url:
+        print("REDIS_URL is empty")
+        return
+    c = Cache(s.redis_url)
+    patterns = {"cache": ["ret:*"], "ratelimits": ["rl:*"], "tokens": ["paypal:token:*"], "demo": ["demo:*"], "all": ["*"]}
+    if args.clear:
+        for pat in patterns[args.clear]:
+            print(f"cleared {await c.clear(pat)} keys matching ts:{pat}")
+    if args.guard:
+        print(json.dumps(await c.guard(s.redis_max_mb), indent=1))
+    print(json.dumps(await c.stats(), indent=1))
+
+
+async def cmd_doctor(args: argparse.Namespace) -> None:
+    from toolscale.doctor import run
+
+    rows = await run(get_settings())
+    failed = [r["check"] for r in rows if not r["ok"]]
+    print()
+    print("all checks passed" if not failed else "failed: " + ", ".join(failed))
+
+
 def cmd_serve(args: argparse.Namespace) -> None:
     import uvicorn
 
@@ -169,6 +206,11 @@ def main(argv: list[str] | None = None) -> None:
     a.add_argument("--limit", type=int, default=0)
     a.add_argument("--concurrency", type=int, default=4)
     sub.add_parser("kb-index")
+    sub.add_parser("seed-sandbox")
+    sub.add_parser("doctor")
+    a = sub.add_parser("redis")
+    a.add_argument("--clear", choices=["cache", "ratelimits", "tokens", "demo", "all"])
+    a.add_argument("--guard", action="store_true")
     a = sub.add_parser("kb-fetch")
     a.add_argument("--limit", type=int, default=400)
     a.add_argument("--delay", type=float, default=1.0)
@@ -194,6 +236,12 @@ def main(argv: list[str] | None = None) -> None:
         asyncio.run(cmd_synth(args))
     elif args.cmd == "kb-index":
         asyncio.run(cmd_kb_index(args))
+    elif args.cmd == "doctor":
+        asyncio.run(cmd_doctor(args))
+    elif args.cmd == "redis":
+        asyncio.run(cmd_redis(args))
+    elif args.cmd == "seed-sandbox":
+        asyncio.run(cmd_seed(args))
     elif args.cmd == "kb-fetch":
         cmd_kb_fetch(args)
     elif args.cmd == "serve":
