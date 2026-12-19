@@ -6,45 +6,63 @@ import { api, getToken, isGuest, setToken } from "@/lib/api";
 
 export default function Nav() {
   const path = usePathname();
-  const [email, setEmail] = useState("");
+  const [who, setWho] = useState("");
   const [health, setHealth] = useState<any>(null);
   useEffect(() => {
     api("/health").then(setHealth).catch(() => setHealth(null));
-    if (getToken()) api("/auth/me").then((m) => setEmail(m.guest || isGuest() ? "Guest (not saved)" : m.email)).catch(() => {});
+    if (getToken()) api("/auth/me").then((m) => setWho(m.guest || isGuest() ? "Guest" : m.email)).catch(() => {});
   }, [path]);
   const links = [
     ["/", "Chat"],
-    ["/tools", "Tools"],
-    ["/eval", "Eval"],
+    ["/tools/", "Tools"],
+    ["/eval/", "Benchmark"],
   ];
+  const active = (href: string) => (href === "/" ? path === "/" : path.startsWith(href.replace(/\/$/, "")));
   return (
-    <header className="nav">
-      <div className="brand">ToolScale</div>
-      <nav>
+    <header className="flex h-14 shrink-0 items-center gap-6 border-b border-line bg-ink px-5">
+      <Link href="/" className="flex items-center gap-2">
+        <span className="grid h-7 w-7 place-items-center rounded-lg bg-peri font-display text-[15px] font-bold text-ink">T</span>
+        <span className="font-display text-[17px] font-semibold tracking-tight">ToolScale</span>
+      </Link>
+      <nav className="flex gap-1">
         {links.map(([href, label]) => (
-          <Link key={href} href={href} className={path === href ? "active" : ""}>
+          <Link key={href} href={href} className={`rounded-md px-3 py-1.5 text-[14px] ${active(href) ? "bg-raised text-text" : "text-muted hover:text-text"}`}>
             {label}
           </Link>
         ))}
       </nav>
-      <div className="nav-right">
+      <div className="ml-auto flex items-center gap-3">
         {health && (
-          <span className="pill" title={`embedder ${health.embedder}, reranker ${health.reranker}, store ${health.vector_store}`}>
-            {health.tools.toLocaleString()} tools · {health.services.length - 1} services · PayPal {health.paypal_mode}
-          </span>
+          <div className="hidden items-center gap-2 md:flex" title={`Embedder ${health.embedder}, reranker ${health.reranker}, vector store ${health.vector_store}`}>
+            <span className="rounded-md border border-line px-2 py-1 text-[12px] text-muted">
+              <b className="font-semibold text-text">{health.tools.toLocaleString()}</b> tools
+            </span>
+            <span className="rounded-md border border-line px-2 py-1 text-[12px] text-muted">
+              <b className="font-semibold text-text">{health.services.filter((s: string) => s !== "internal").length}</b> services
+            </span>
+            <span className={`rounded-md border px-2 py-1 text-[12px] ${health.paypal_mode === "sandbox" ? "border-mint/40 text-mint" : "border-line text-muted"}`}>
+              PayPal {health.paypal_mode}
+            </span>
+          </div>
         )}
-        {email ? (
+        {who ? (
           <button
-            className="link"
+            className="rounded-md px-2 py-1 text-[13px] text-muted hover:bg-raised hover:text-text"
             onClick={() => {
               setToken("");
-              window.location.href = "/login";
+              window.location.href = "/login/";
             }}
+            title={who === "Guest" ? "Leave guest mode" : "Log out"}
           >
-            {email} · {email.startsWith("Guest") ? "Exit" : "Log out"}
+            {who === "Guest" ? "Guest, not saved" : who}
+            <span className="ml-2 text-peri">{who === "Guest" ? "Exit" : "Log out"}</span>
           </button>
         ) : (
-          path !== "/login" && <Link href="/login">Log in</Link>
+          !path.startsWith("/login") && (
+            <Link href="/login/" className="rounded-md bg-peri px-3 py-1.5 text-[13px] font-semibold text-ink">
+              Start
+            </Link>
+          )
         )}
       </div>
     </header>
