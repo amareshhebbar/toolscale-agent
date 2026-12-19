@@ -27,6 +27,8 @@ def _walk(items: list[dict[str, Any]], folders: list[str]):
 
 def parse_postman(path: str | Path, service: str, base_url: str = "", auth: str = "none") -> list[ToolSpec]:
     col = json.loads(Path(path).read_text())
+    if isinstance(col.get("collection"), dict):
+        col = col["collection"]
     tools: list[ToolSpec] = []
     seen: dict[str, int] = {}
     for folders, item in _walk(col.get("item", []), []):
