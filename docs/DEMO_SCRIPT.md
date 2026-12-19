@@ -1,6 +1,6 @@
 # Demo video script (7 minutes)
 
-Record at 1080p with OBS. Two windows: browser on the left, terminal or editor on the right. Use the Render URL or local `make mock`, `make api`, `make web`.
+Record at 1080p with OBS. Two windows: browser on the left, terminal or editor on the right. Use the Render URL, or run `make api` and `make web` locally. Press Continue without login and point at the banner: guest chats are not stored in the database. All prompts below are one click in the Examples panel.
 
 ## 0:00 to 0:40 The problem
 Say: "LLMs get worse at tool use as you add tools. This system works with 3,649 real API operations from PayPal, Stripe, GitHub, Twilio and Slack. The trick is the model never sees them all. Each step retrieves the 8 that matter."
@@ -19,15 +19,14 @@ Click Approve. Show the final answer and the invoice id.
 
 ## 3:00 to 3:50 Task prompt 2: sales volume
 Type: "What was my total sales volume last month?"
-Point at the exact date range the planner computed, the transaction search call, and the compute step that sums the T0006 payments. Say: "The model does not do arithmetic. A compute tool does."
+Point at the exact date range the planner computed, the real sandbox transaction search call, and the compute step that sums the T0006 payments. Say: "The model does not do arithmetic. A compute tool does."
 
 ## 3:50 to 4:30 Task prompt 3: dispute
 Type: "Is there a dispute open from user_123?"
 Show the disputes list call and the answer naming dispute PP-D-1001.
 
 ## 4:30 to 5:10 Safety and error repair
-Type: "Refund 200 dollars on capture CAP-1001". Approve.
-Show the 422 REFUND_AMOUNT_EXCEEDED in the trace, the repair, and the second approval with the corrected amount. Or click Reject and show nothing was refunded.
+Click "Refund $5 on captured payment ..." from Payments and refunds and approve it. Then click the Safety demo question and press Reject, and show nothing was refunded.
 
 ## 5:10 to 5:50 The two special tools
 Type: "How do PayPal refunds work?" Show rag_search with sources.

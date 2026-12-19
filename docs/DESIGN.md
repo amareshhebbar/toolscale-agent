@@ -185,3 +185,18 @@ Offline baseline (hash embedder, lexical reranker): Recall@8 is 0.92 at 118 tool
 5. Per tenant connected accounts: in a real product, only services a user has connected should be searchable. The store already supports service filters, so this is a small change.
 6. Webhook ingestion, so the System Search tool can answer "did the customer pay" from events instead of polling.
 7. Tune the selector prompt with DSPy against the eval set, and add a small fine tuned selector model to cut the strong model calls.
+
+## 15. Deployment
+
+| Piece | Where | Why |
+|---|---|---|
+| API with the embedded mock | One Render free web service (Docker) | Render gives 750 free hours a month, enough for one always awake service. The Stripe, GitHub, Twilio and Slack mock runs in the same process through an in memory transport, so no second service is needed |
+| Web app | Render static site (Next.js static export) | Static sites are free and never sleep |
+| PayPal | Real sandbox, `api-m.sandbox.paypal.com` | The task is built on the PayPal APIs |
+| Postgres | Render free Postgres (or Supabase, Neon) | Users, runs, approvals and checkpoints |
+| Redis, Pinecone, Langfuse, LangSmith | Hosted free tiers | No disk needed on the server |
+| Keep awake | GitHub Actions job every 10 minutes | Free services sleep after 15 minutes |
+
+Guests ("Continue without login") get a token with a `guest:` id. Their threads, runs, approvals and LangGraph state live only in memory (an in memory repository and an `InMemorySaver`), so nothing about them is written to the database. Logged in users get the Postgres repository and checkpointer.
+
+On first start the API seeds the sandbox with demo invoices and card captures and stores their ids in Redis. The `/examples` endpoint fills those ids into the example questions, so every example works on a fresh sandbox.
