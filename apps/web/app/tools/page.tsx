@@ -2,10 +2,25 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 
+const ORIGIN: Record<string, { label: string; chip: string }> = {
+  given: { label: "From the task", chip: "bg-mint/15 text-mint" },
+  added: { label: "Added by me", chip: "bg-peri/15 text-peri" },
+  built: { label: "Built in", chip: "bg-amber/15 text-amber" },
+};
+
+const EFFECT: Record<string, string> = {
+  read: "border-mint/40 text-mint",
+  write: "border-peri/40 text-peri",
+  money: "border-amber/40 text-amber",
+  destructive: "border-rose/40 text-rose",
+};
+
 export default function Tools() {
   const [q, setQ] = useState("");
   const [service, setService] = useState("");
   const [effect, setEffect] = useState("");
+  const [origin, setOrigin] = useState("");
+  const [sources, setSources] = useState<any>(null);
   const [data, setData] = useState<any>({ items: [], total: 0 });
   const [stats, setStats] = useState<any>(null);
   const [detail, setDetail] = useState<any>(null);
@@ -13,72 +28,160 @@ export default function Tools() {
 
   useEffect(() => {
     api("/tools/stats").then(setStats).catch((e) => setErr(e.message));
+    api("/tools/sources").then(setSources).catch(() => {});
+    const o = new URLSearchParams(window.location.search).get("origin");
+    if (o) setOrigin(o);
   }, []);
 
   useEffect(() => {
     const t = setTimeout(() => {
-      const p = new URLSearchParams({ q, service, side_effect: effect, limit: "50" });
+      const p = new URLSearchParams({ q, service, side_effect: effect, origin, limit: "60" });
       api(`/tools?${p}`).then(setData).catch((e) => setErr(e.message));
     }, 200);
     return () => clearTimeout(t);
-  }, [q, service, effect]);
+  }, [q, service, effect, origin]);
+
+  const services = stats ? Object.entries(stats.by_service as Record<string, number>).sort((a, b) => b[1] - a[1]) : [];
 
   return (
-    <div className="page">
-      <h1>Tool registry</h1>
-      {stats && (
-        <p className="muted">
-          {stats.total.toLocaleString()} tools in {Object.keys(stats.by_service).length} services and {stats.groups} groups. Generated from the PayPal Postman collection and OpenAPI specs, no hand written tools.
-        </p>
+    <div className="mx-auto max-w-6xl px-5 py-10">
+      <h1 className="font-display text-[40px] font-semibold leading-tight tracking-tight">Every tool the agent can use</h1>
+      <p className="mt-2 max-w-2xl text-[15px] text-muted">
+        {stats ? `${stats.total.toLocaleString()} operations in ${services.length} services and ${stats.groups} groups.` : "Loading the registry."} All of them were generated from the PayPal Postman collection and public OpenAPI specs. Type a question to rank them the same way the agent does.
+      </p>
+
+      {sources && (
+        <section id="sources" className="mt-8">
+          <h2 className="font-display text-[22px] font-semibold">Where the tools come from</h2>
+          <p className="mt-1 max-w-2xl text-[14px] text-muted">
+            The task gave one dataset: the PayPal Postman collection. That gives {(sources.by_origin.given || 0).toLocaleString()} tools. I added {(sources.by_origin.added || 0).toLocaleString()} more from public API specs to prove the design holds at thousands of tools, plus {sources.by_origin.built || 0} built in tools.
+          </p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {sources.sources.map((s: any) => (
+              <div key={s.key} className={`flex flex-col rounded-2xl border bg-panel p-4 ${s.origin === "given" ? "border-mint/50 sm:col-span-2 lg:col-span-3" : "border-line"}`}>
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <span className={`rounded-full px-2 py-0.5 text-[11.5px] font-medium ${ORIGIN[s.origin].chip}`}>{ORIGIN[s.origin].label}</span>
+                    <h3 className="mt-2 font-display text-[17px] font-semibold">{s.label}</h3>
+                  </div>
+                  <div className="text-right">
+                    <div className={`font-display text-[26px] font-semibold leading-none ${s.origin === "given" ? "text-mint" : "text-text"}`}>{s.tools.toLocaleString()}</div>
+                    <div className="mt-1 text-[12px] text-dim">tools</div>
+                  </div>
+                </div>
+                <p className="mt-2 flex-1 text-[13.5px] leading-relaxed text-muted">{s.note}</p>
+                <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+                  {s.url && (
+                    <a href={s.url} target="_blank" rel="noreferrer" className="text-peri hover:underline">
+                      Open the source
+                    </a>
+                  )}
+                  <button onClick={() => { setOrigin(s.origin); setService(""); }} className="text-muted hover:text-text">
+                    Show these tools
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
       )}
-      <div className="filters">
-        <input placeholder="Search like the agent does, e.g. refund a payment" value={q} onChange={(e) => setQ(e.target.value)} />
-        <select value={service} onChange={(e) => setService(e.target.value)}>
-          <option value="">All services</option>
-          {stats && Object.keys(stats.by_service).map((s) => <option key={s} value={s}>{s} ({stats.by_service[s]})</option>)}
-        </select>
-        <select value={effect} onChange={(e) => setEffect(e.target.value)}>
-          <option value="">Any effect</option>
-          {["read", "write", "money", "destructive"].map((s) => <option key={s} value={s}>{s}</option>)}
-        </select>
+
+      <input
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder="For example: refund a captured payment"
+        className="mt-7 w-full rounded-2xl border border-line bg-panel px-5 py-4 text-[17px] text-text outline-none placeholder:text-dim focus:border-peri"
+      />
+
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button onClick={() => setService("")} className={`rounded-full border px-3 py-1.5 text-[13px] ${!service ? "border-peri bg-peri/10 text-text" : "border-line text-muted hover:text-text"}`}>
+          All services
+        </button>
+        {services.map(([s, n]) => (
+          <button key={s} onClick={() => setService(s === service ? "" : s)} className={`rounded-full border px-3 py-1.5 text-[13px] ${service === s ? "border-peri bg-peri/10 text-text" : "border-line text-muted hover:text-text"}`}>
+            {s} <span className="text-dim">{n}</span>
+          </button>
+        ))}
+        <span className="mx-1 w-px self-stretch bg-line" />
+        {["given", "added", "built"].map((o) => (
+          <button key={o} onClick={() => setOrigin(o === origin ? "" : o)} className={`rounded-full border px-3 py-1.5 text-[13px] ${origin === o ? "border-mint bg-mint/10 text-text" : "border-line text-muted hover:text-text"}`}>
+            {ORIGIN[o].label}
+          </button>
+        ))}
+        <span className="mx-1 w-px self-stretch bg-line" />
+        {["read", "write", "money", "destructive"].map((e) => (
+          <button key={e} onClick={() => setEffect(e === effect ? "" : e)} className={`rounded-full border px-3 py-1.5 text-[13px] ${effect === e ? EFFECT[e] + " bg-raised" : "border-line text-muted hover:text-text"}`}>
+            {e}
+          </button>
+        ))}
       </div>
-      {err && <div className="error">{err}</div>}
-      <div className="muted small">{q ? `Top ${data.items.length} by hybrid retrieval${data.timings ? ` in ${data.timings.total_ms.toFixed(1)} ms` : ""}` : `${data.total.toLocaleString()} matching tools, first 50 shown`}</div>
-      <table className="grid">
-        <thead>
-          <tr>
-            <th>Tool</th>
-            <th>Summary</th>
-            <th>Method</th>
-            <th>Effect</th>
-            {q && <th className="num">Score</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {data.items.map((t: any) => (
-            <tr key={t.tool_id} onClick={() => api(`/tools/${t.tool_id}`).then(setDetail)} className="clickable">
-              <td className="mono">{t.tool_id}</td>
-              <td>{t.summary}</td>
-              <td className="mono small">{t.method} {t.path}</td>
-              <td><span className={`tag ${t.side_effect}`}>{t.side_effect}</span></td>
-              {q && <td className="num">{t.score}</td>}
+
+      {err && <div className="mt-4 rounded-xl border border-rose/40 bg-rose/5 px-4 py-3 text-[13.5px] text-rose">{err}</div>}
+
+      <p className="mt-6 text-[13px] text-dim">
+        {origin ? `${ORIGIN[origin].label}. ` : ""}{q ? `Top ${data.items.length} by hybrid search${data.timings ? `, ranked in ${data.timings.total_ms.toFixed(1)} ms` : ""}` : `${data.total.toLocaleString()} tools match, showing the first 60`}
+      </p>
+
+      <div className="mt-2 overflow-x-auto rounded-2xl border border-line">
+        <table className="w-full min-w-[820px] table-fixed text-left text-[13.5px]">
+          <colgroup>
+            <col className="w-[34%]" />
+            <col />
+            <col className="w-[24%]" />
+            <col className="w-[110px]" />
+            {q && <col className="w-[80px]" />}
+          </colgroup>
+          <thead className="sticky top-0 bg-panel text-[12.5px] text-muted">
+            <tr>
+              <th className="px-4 py-3 font-medium">Tool</th>
+              <th className="px-4 py-3 font-medium">What it does</th>
+              <th className="px-4 py-3 font-medium">Call</th>
+              <th className="px-4 py-3 font-medium">Effect</th>
+              {q && <th className="px-4 py-3 text-right font-medium">Score</th>}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {data.items.map((t: any) => (
+              <tr key={t.tool_id} onClick={() => api(`/tools/${t.tool_id}`).then(setDetail)} className="cursor-pointer border-t border-line/60 hover:bg-panel">
+                <td className="px-4 py-2.5">
+                  <div className="truncate font-mono text-[12.5px] text-text" title={t.tool_id}>{t.tool_id}</div>
+                  {t.origin && <span className={`mt-1 inline-block rounded-full px-1.5 py-px text-[10.5px] ${ORIGIN[t.origin]?.chip}`}>{ORIGIN[t.origin]?.label}</span>}
+                </td>
+                <td className="px-4 py-2.5 text-muted">{t.summary}</td>
+                <td className="truncate px-4 py-2.5 font-mono text-[11.5px] text-dim" title={`${t.method} ${t.path}`}>
+                  {t.method} {t.path}
+                </td>
+                <td className="px-4 py-2.5">
+                  <span className={`rounded border px-1.5 py-px text-[11px] ${EFFECT[t.side_effect]}`}>{t.side_effect}</span>
+                </td>
+                {q && <td className="px-4 py-2.5 text-right tabular-nums text-muted">{t.score}</td>}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
       {detail && (
-        <div className="drawer" onClick={() => setDetail(null)}>
-          <div className="card" onClick={(e) => e.stopPropagation()}>
-            <div className="row between">
-              <h2 className="mono">{detail.id}</h2>
-              <button className="ghost" onClick={() => setDetail(null)}>Close</button>
+        <div className="fixed inset-0 z-20 flex justify-end bg-ink/70" onClick={() => setDetail(null)}>
+          <div className="h-full w-full max-w-2xl overflow-y-auto border-l border-line bg-panel p-6" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between gap-4">
+              <h2 className="break-all font-mono text-[16px] text-text">{detail.id}</h2>
+              <button onClick={() => setDetail(null)} className="rounded-md px-2 py-1 text-[13px] text-muted hover:bg-raised hover:text-text">Close</button>
             </div>
-            <p>{detail.description || detail.summary}</p>
-            <div className="mono small">{detail.method} {detail.base_url}{detail.path}</div>
-            <h3>Arguments schema</h3>
-            <pre className="json">{JSON.stringify(detail.params, null, 1)}</pre>
-            <h3>Synthetic queries used for retrieval</h3>
-            <ul>{(detail.examples || []).map((x: string) => <li key={x}>{x}</li>)}</ul>
+            {detail.origin && <span className={`mt-3 inline-block rounded-full px-2 py-0.5 text-[12px] ${ORIGIN[detail.origin]?.chip}`}>{ORIGIN[detail.origin]?.label}</span>}
+            <p className="mt-3 text-[14.5px] leading-relaxed text-muted">{detail.description || detail.summary}</p>
+            <div className="mt-3 overflow-x-auto whitespace-nowrap rounded-lg bg-ink px-3 py-2 font-mono text-[12px] text-dim">
+              {detail.method} {detail.base_url}
+              {detail.path}
+            </div>
+            <h3 className="mt-6 font-display text-[16px] font-semibold">Arguments</h3>
+            <pre className="mt-2 max-h-[45vh] overflow-auto rounded-xl border border-line bg-ink p-3 font-mono text-[12px] leading-relaxed text-muted">{JSON.stringify(detail.params, null, 2)}</pre>
+            <h3 className="mt-6 font-display text-[16px] font-semibold">Questions it is indexed with</h3>
+            <ul className="mt-2 space-y-1.5">
+              {(detail.examples || []).map((x: string) => (
+                <li key={x} className="rounded-lg bg-ink px-3 py-2 text-[13.5px] text-muted">{x}</li>
+              ))}
+            </ul>
           </div>
         </div>
       )}

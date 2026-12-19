@@ -2,51 +2,61 @@
 import { useEffect, useState } from "react";
 import { api } from "@/lib/api";
 
-const SLOTS = ["var(--series-1)", "var(--series-2)", "var(--series-3)", "var(--series-4)", "var(--series-5)"];
+const COLORS = ["#8f96b8", "#5ee6c3", "#ffb547", "#ff6b8a", "#8c9eff"];
+const NAMES: Record<string, string> = { bm25: "Keyword (BM25)", dense: "Vector", hybrid: "Hybrid", hybrid_rerank: "Hybrid + rerank", full: "Full router" };
 
 function Chart({ res, metric }: { res: any; metric: string }) {
   const [hover, setHover] = useState<{ x: number; y: number; text: string } | null>(null);
-  const W = 640, H = 280, L = 44, R = 24, T = 16, B = 36;
+  const W = 640, H = 290, L = 44, R = 20, T = 14, B = 34;
   const xs = res.scales.map((s: string) => res.tool_counts[s]);
-  const lx = (v: number) => L + ((Math.log10(v) - Math.log10(xs[0])) / (Math.log10(xs[xs.length - 1]) - Math.log10(xs[0]) || 1)) * (W - L - R);
-  const ly = (v: number) => T + (1 - v) * (H - T - B);
+  const lo = Math.log10(xs[0]), hi = Math.log10(xs[xs.length - 1]);
+  const lx = (v: number) => L + ((Math.log10(v) - lo) / (hi - lo || 1)) * (W - L - R);
+  let mn = 1;
+  for (const s of res.scales) for (const st of res.strategies) mn = Math.min(mn, res.selection[s][st][metric] ?? 1);
+  const y0 = Math.max(0, Math.floor((mn - 0.05) * 10) / 10);
+  const ticks = [0, 1, 2, 3, 4].map((i) => y0 + ((1 - y0) * i) / 4);
+  const ly = (v: number) => T + (1 - (v - y0) / (1 - y0 || 1)) * (H - T - B);
   return (
-    <div className="chart-wrap">
-      <svg viewBox={`0 0 ${W} ${H}`} className="chart" onMouseLeave={() => setHover(null)}>
-        {[0, 0.25, 0.5, 0.75, 1].map((g) => (
+    <div>
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" onMouseLeave={() => setHover(null)} role="img" aria-label={`${metric} by number of tools`}>
+        {ticks.map((g) => (
           <g key={g}>
-            <line x1={L} x2={W - R} y1={ly(g)} y2={ly(g)} className="gridline" />
-            <text x={L - 6} y={ly(g) + 4} className="axis" textAnchor="end">{g.toFixed(2)}</text>
+            <line x1={L} x2={W - R} y1={ly(g)} y2={ly(g)} stroke="#262d4a" />
+            <text x={L - 8} y={ly(g) + 4} textAnchor="end" fill="#5d6488" fontSize="11">{g.toFixed(2)}</text>
           </g>
         ))}
         {xs.map((x: number) => (
-          <text key={x} x={lx(x)} y={H - 12} className="axis" textAnchor="middle">{x.toLocaleString()}</text>
+          <text key={x} x={lx(x)} y={H - 10} textAnchor="middle" fill="#5d6488" fontSize="11">{x.toLocaleString()}</text>
         ))}
         {res.strategies.map((st: string, i: number) => {
-          const pts = res.scales.map((s: string) => [lx(res.tool_counts[s]), ly(res.selection[s][st][metric] ?? 0), res.selection[s][st][metric] ?? 0, s]);
+          const color = COLORS[i % COLORS.length];
+          const pts = res.scales.map((s: string) => ({ x: lx(res.tool_counts[s]), y: ly(res.selection[s][st][metric] ?? 0), v: res.selection[s][st][metric] ?? 0, s }));
           return (
             <g key={st}>
-              <polyline fill="none" stroke={SLOTS[i % SLOTS.length]} strokeWidth={2} points={pts.map((p: any) => `${p[0]},${p[1]}`).join(" ")} />
+              <polyline fill="none" stroke={color} strokeWidth={st === "full" ? 2.5 : 1.75} points={pts.map((p: any) => `${p.x},${p.y}`).join(" ")} />
               {pts.map((p: any) => (
-                <g key={p[3]}>
-                  <circle cx={p[0]} cy={p[1]} r={4} fill={SLOTS[i % SLOTS.length]} stroke="var(--surface-1)" strokeWidth={2} />
-                  <circle cx={p[0]} cy={p[1]} r={12} fill="transparent" onMouseEnter={() => setHover({ x: p[0], y: p[1], text: `${st} · ${res.tool_counts[p[3]].toLocaleString()} tools · ${metric} ${p[2].toFixed(3)}` })} />
+                <g key={p.s}>
+                  <circle cx={p.x} cy={p.y} r={st === "full" ? 4.5 : 3.5} fill={color} stroke="#161b30" strokeWidth={2} />
+                  <circle cx={p.x} cy={p.y} r={12} fill="transparent" onMouseEnter={() => setHover({ x: p.x, y: p.y, text: `${NAMES[st] || st}, ${res.tool_counts[p.s].toLocaleString()} tools: ${p.v.toFixed(3)}` })} />
                 </g>
               ))}
             </g>
           );
         })}
         {hover && (
-          <g>
-            <line x1={hover.x} x2={hover.x} y1={T} y2={H - B} className="crosshair" />
-            <rect x={Math.min(hover.x + 8, W - 250)} y={Math.max(hover.y - 30, 0)} width={240} height={22} rx={4} className="tip" />
-            <text x={Math.min(hover.x + 16, W - 242)} y={Math.max(hover.y - 15, 15)} className="tiptext">{hover.text}</text>
+          <g pointerEvents="none">
+            <line x1={hover.x} x2={hover.x} y1={T} y2={H - B} stroke="#5d6488" strokeDasharray="3 3" />
+            <rect x={Math.min(hover.x + 10, W - 262)} y={Math.max(hover.y - 32, 2)} width={252} height={24} rx={6} fill="#1d2340" stroke="#262d4a" />
+            <text x={Math.min(hover.x + 20, W - 252)} y={Math.max(hover.y - 16, 18)} fill="#e8eaf6" fontSize="11.5">{hover.text}</text>
           </g>
         )}
       </svg>
-      <div className="legend">
+      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-[12.5px] text-muted">
         {res.strategies.map((st: string, i: number) => (
-          <span key={st}><i style={{ background: SLOTS[i % SLOTS.length] }} /> {st}</span>
+          <span key={st} className="flex items-center gap-1.5">
+            <i className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: COLORS[i % COLORS.length] }} />
+            {NAMES[st] || st}
+          </span>
         ))}
       </div>
     </div>
@@ -59,61 +69,101 @@ export default function Eval() {
   useEffect(() => {
     api("/eval/results").then(setRes).catch((e) => setErr(e.message));
   }, []);
-  if (err) return <div className="page error">{err}</div>;
-  if (!res) return <div className="page muted">Loading</div>;
-  if (!res.available) return <div className="page"><h1>Eval</h1><p>No results yet. Run <code>make eval</code> on the API host.</p></div>;
+  if (err) return <div className="mx-auto max-w-6xl px-5 py-10 text-rose">{err}</div>;
+  if (!res) return <div className="mx-auto max-w-6xl px-5 py-10 text-muted">Loading results</div>;
+  if (!res.available)
+    return (
+      <div className="mx-auto max-w-6xl px-5 py-10">
+        <h1 className="font-display text-[40px] font-semibold">Benchmark</h1>
+        <p className="mt-2 text-muted">No results yet. Run make eval on the API host.</p>
+      </div>
+    );
+  const last = res.scales[res.scales.length - 1];
+  const full = res.selection[last]?.full || res.selection[last][res.strategies[res.strategies.length - 1]];
+  const bm = res.selection[last]?.bm25;
   return (
-    <div className="page">
-      <h1>Benchmark</h1>
-      <p className="muted">
-        Run {res.created_at} · embedder {res.embedder} · reranker {res.reranker}. {res.selection[res.scales[0]][res.strategies[0]].n} to {res.selection[res.scales[res.scales.length - 1]][res.strategies[0]].n} hand labelled queries per scale. The LLM only ever sees the top 8 tools.
+    <div className="mx-auto max-w-6xl px-5 py-10">
+      <h1 className="max-w-4xl font-display text-[36px] font-semibold leading-tight tracking-tight md:text-[44px]">
+        With {res.tool_counts[last].toLocaleString()} tools, the right one reaches the model {Math.round(full["recall@8"] * 100)}% of the time, in {Math.round(full.p50_ms)} ms.
+      </h1>
+      <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-muted">
+        The model only ever sees 8 tools per step. This page measures how often the correct one is among them, on {full.n} hand labelled questions, as the registry grows from {res.tool_counts[res.scales[0]]} to {res.tool_counts[last].toLocaleString()} tools.
+        {bm ? ` Keyword search alone falls to ${Math.round(bm["recall@8"] * 100)}% at the largest size.` : ""}
       </p>
-      <div className="two">
-        <div className="card">
-          <h3>Recall@8: correct tool reaches the LLM</h3>
+      <p className="mt-2 text-[12.5px] text-dim">Run {res.created_at}, embedder {res.embedder}, reranker {res.reranker}</p>
+
+      <div className="mt-8 grid gap-5 lg:grid-cols-2">
+        <div className="rounded-2xl border border-line bg-panel p-5">
+          <h2 className="font-display text-[17px] font-semibold">Correct tool in the top 8</h2>
+          <p className="mb-3 text-[13px] text-dim">Recall@8 against tools in the registry, log scale, y axis zoomed</p>
           <Chart res={res} metric="recall@8" />
         </div>
-        <div className="card">
-          <h3>Top 1: correct tool ranked first</h3>
+        <div className="rounded-2xl border border-line bg-panel p-5">
+          <h2 className="font-display text-[17px] font-semibold">Correct tool ranked first</h2>
+          <p className="mb-3 text-[13px] text-dim">Top 1 accuracy against tools in the registry, log scale, y axis zoomed</p>
           <Chart res={res} metric="top1" />
         </div>
       </div>
-      <h2>Table view</h2>
-      <table className="grid">
-        <thead>
-          <tr><th>Scale</th><th className="num">Tools</th><th>Strategy</th><th className="num">n</th><th className="num">Top 1</th><th className="num">R@3</th><th className="num">R@8</th><th className="num">MRR</th><th className="num">p50 ms</th><th className="num">p95 ms</th></tr>
-        </thead>
-        <tbody>
-          {res.scales.flatMap((s: string) =>
-            res.strategies.map((st: string) => {
-              const m = res.selection[s][st];
-              return (
-                <tr key={s + st}>
-                  <td>{s}</td><td className="num">{res.tool_counts[s].toLocaleString()}</td><td>{st}</td><td className="num">{m.n}</td><td className="num">{m.top1}</td><td className="num">{m["recall@3"]}</td><td className="num">{m["recall@8"]}</td><td className="num">{m.mrr}</td><td className="num">{m.p50_ms}</td><td className="num">{m.p95_ms}</td>
-                </tr>
-              );
-            })
-          )}
-        </tbody>
-      </table>
-      <h2>Safety gate</h2>
-      <p>Accuracy {res.safety.accuracy} on {res.safety.n} labelled tools. Money and destructive actions confirmed: {res.safety.money_actions_confirmed}. False confirms: {res.safety.false_confirms}.</p>
-      {res.llm_baseline && (
-        <>
-          <h2>Baseline: all tools in the prompt</h2>
-          <table className="grid">
-            <thead><tr><th>Scale</th><th className="num">n</th><th className="num">Top 1</th><th className="num">Errors</th><th className="num">Prompt chars</th></tr></thead>
-            <tbody>{Object.entries(res.llm_baseline).map(([s, m]: any) => <tr key={s}><td>{s}</td><td className="num">{m.n}</td><td className="num">{m.top1}</td><td className="num">{m.errors}</td><td className="num">{m.prompt_chars.toLocaleString()}</td></tr>)}</tbody>
-          </table>
-        </>
-      )}
-      {res.agent_e2e && (
-        <>
-          <h2>Agent end to end</h2>
-          <p>Success {res.agent_e2e.success_rate} over {res.agent_e2e.n} scenarios, average {res.agent_e2e.avg_latency_ms} ms and {res.agent_e2e.avg_llm_calls} LLM calls per request.</p>
-          <ul>{res.agent_e2e.rows.map((r: any) => <li key={r.query}><span className={`tag ${r.success ? "ok" : "bad"}`}>{r.success ? "pass" : "fail"}</span> {r.query}</li>)}</ul>
-        </>
-      )}
+
+      <h2 className="mt-12 font-display text-[22px] font-semibold">All numbers</h2>
+      <div className="mt-3 overflow-x-auto rounded-2xl border border-line">
+        <table className="w-full min-w-[820px] text-[13.5px]">
+          <thead className="bg-panel text-[12.5px] text-muted">
+            <tr>
+              {["Registry", "Tools", "Strategy", "Questions", "Top 1", "Recall@3", "Recall@8", "MRR", "p50 ms", "p95 ms"].map((h, i) => (
+                <th key={h} className={`px-4 py-3 font-medium ${i > 2 ? "text-right" : "text-left"}`}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {res.scales.flatMap((s: string) =>
+              res.strategies.map((st: string) => {
+                const m = res.selection[s][st];
+                return (
+                  <tr key={s + st} className={`border-t border-line/60 ${st === "full" ? "bg-peri/5" : ""}`}>
+                    <td className="px-4 py-2.5 text-muted">{s}</td>
+                    <td className="px-4 py-2.5 tabular-nums text-muted">{res.tool_counts[s].toLocaleString()}</td>
+                    <td className={`px-4 py-2.5 ${st === "full" ? "font-semibold text-text" : "text-text"}`}>{NAMES[st] || st}</td>
+                    {[m.n, m.top1, m["recall@3"], m["recall@8"], m.mrr, m.p50_ms, m.p95_ms].map((v: any, i: number) => (
+                      <td key={i} className="px-4 py-2.5 text-right tabular-nums text-muted">{v}</td>
+                    ))}
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="mt-12 grid gap-5 md:grid-cols-2">
+        <div className="rounded-2xl border border-line bg-panel p-5">
+          <h2 className="font-display text-[17px] font-semibold">Safety gate</h2>
+          <p className="mt-2 text-[14px] leading-relaxed text-muted">
+            {Math.round(res.safety.money_actions_confirmed * 100)}% of money and destructive actions ask for approval, across {res.safety.n} labelled tools, with {res.safety.false_confirms} false alarms on safe actions.
+          </p>
+        </div>
+        {res.agent_e2e ? (
+          <div className="rounded-2xl border border-line bg-panel p-5">
+            <h2 className="font-display text-[17px] font-semibold">Agent end to end</h2>
+            <p className="mt-2 text-[14px] text-muted">
+              {Math.round(res.agent_e2e.success_rate * 100)}% of {res.agent_e2e.n} scenarios passed, {res.agent_e2e.avg_latency_ms} ms and {res.agent_e2e.avg_llm_calls} model calls per request on average.
+            </p>
+            <ul className="mt-3 space-y-1">
+              {res.agent_e2e.rows.map((r: any) => (
+                <li key={r.query} className="flex gap-2 text-[13px]">
+                  <span className={r.success ? "text-mint" : "text-rose"}>{r.success ? "pass" : "fail"}</span>
+                  <span className="text-muted">{r.query}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-line bg-panel p-5">
+            <h2 className="font-display text-[17px] font-semibold">Agent end to end</h2>
+            <p className="mt-2 text-[14px] text-muted">Not run yet. make eval-llm runs 14 scenarios with the real model.</p>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
