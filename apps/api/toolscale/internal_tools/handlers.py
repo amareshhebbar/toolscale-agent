@@ -71,6 +71,7 @@ def make_handlers(deps: Any) -> dict[str, Any]:
         query = b.get("query") or ""
         limit = int(b.get("limit") or 10)
         user_id = ctx.get("user_id", "")
+        repo = deps.repo_for(user_id)
         if mode == "capabilities":
             hits, _ = deps.index.search(query or "all tools", k=min(max(limit, 5), 25), strategy="full", exclude_internal=True)
             groups: dict[str, list[dict[str, Any]]] = {}
@@ -78,17 +79,17 @@ def make_handlers(deps: Any) -> dict[str, Any]:
                 groups.setdefault(f"{h.tool.service}/{h.tool.group}", []).append({"tool_id": h.tool.id, "summary": h.tool.summary, "side_effect": h.tool.side_effect})
             return {"total_tools": len(deps.index.tools), "services": deps.index.services, "matches": groups}
         if mode == "requests":
-            runs = await deps.repo.list_runs(user_id, limit=limit + 1)
+            runs = await repo.list_runs(user_id, limit=limit + 1)
             current = ctx.get("run_id")
             out = []
             for r in runs:
                 if r.id == current:
                     continue
-                calls = await deps.repo.tool_calls(r.id)
+                calls = await repo.tool_calls(r.id)
                 out.append({"run_id": r.id, "message": r.message, "status": r.status, "created_at": r.created_at.isoformat(), "answer": (r.answer or "")[:300], "error": r.error, "tools": [{"tool_id": c.tool_id, "status_code": c.status_code, "ok": bool(c.ok)} for c in calls]})
             return {"requests": out[:limit]}
         if mode == "pending":
-            pend = await deps.repo.pending_confirmations(user_id)
+            pend = await repo.pending_confirmations(user_id)
             return {"pending": [{"confirmation_id": c.id, "run_id": c.run_id, "actions": c.actions, "created_at": c.created_at.isoformat()} for c in pend]}
         raise ValueError("mode must be capabilities, requests or pending")
 

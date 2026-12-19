@@ -91,7 +91,8 @@ def build_graph(deps: Deps, checkpointer: Any = None):
         hits, timings = deps.index.search(goal, k=s.top_k, strategy="full", services=hint, recall_k=s.recall_k, exclude_internal=True)
         tools = [h.tool for h in hits]
         hit_info = [h.as_dict() for h in hits]
-        await deps.cache.set(cache_key, {"ids": [t.id for t in tools], "hits": hit_info}, ttl=3600)
+        compact = [{"tool_id": h["tool_id"], "service": h["service"], "score": h["score"]} for h in hit_info]
+        await deps.cache.set(cache_key, {"ids": [t.id for t in tools], "hits": compact}, ttl=s.retrieval_cache_ttl)
         return tools, hit_info, timings
 
     async def choose(state: AgentState, step: dict[str, Any]) -> dict[str, Any]:
@@ -199,7 +200,7 @@ def build_graph(deps: Deps, checkpointer: Any = None):
         attempt = st["attempts"] + 1
         res = await deps.executor.run(tool, st["args"], {"user_id": state.get("user_id", ""), "run_id": state.get("run_id", ""), "step_results": results}, idempotency_key=f"{state.get('run_id', 'r')}-{st['id']}-{attempt}")
         try:
-            await deps.repo.add_tool_call(run_id=state.get("run_id", ""), user_id=state.get("user_id", ""), step_id=st["id"], tool_id=tool.id, args=st["args"], status_code=res.status, ok=int(res.ok), result=json.loads(trunc(res.data, 20000)) if len(json.dumps(res.data, default=str)) <= 20000 else {"truncated": trunc(res.data, 20000)}, error=res.error, latency_ms=res.latency_ms, attempt=attempt)
+            await deps.repo_for(state.get("user_id", "")).add_tool_call(run_id=state.get("run_id", ""), user_id=state.get("user_id", ""), step_id=st["id"], tool_id=tool.id, args=st["args"], status_code=res.status, ok=int(res.ok), result=json.loads(trunc(res.data, 20000)) if len(json.dumps(res.data, default=str)) <= 20000 else {"truncated": trunc(res.data, 20000)}, error=res.error, latency_ms=res.latency_ms, attempt=attempt)
         except Exception:
             pass
         st = dict(st)

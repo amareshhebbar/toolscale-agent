@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import time
+import uuid
 
 import bcrypt
 import jwt
@@ -24,6 +25,11 @@ def check_password(pw: str, hashed: str) -> bool:
 def make_token(user_id: str, secret: str, ttl_minutes: int) -> str:
     now = int(time.time())
     return jwt.encode({"sub": user_id, "iat": now, "exp": now + ttl_minutes * 60}, secret, algorithm="HS256")
+
+
+def make_guest_token(secret: str, ttl_minutes: int) -> tuple[str, str]:
+    uid = f"guest:{uuid.uuid4().hex}"
+    return make_token(uid, secret, ttl_minutes), uid
 
 
 async def current_user(request: Request, cred: HTTPAuthorizationCredentials | None = Depends(bearer)) -> str:

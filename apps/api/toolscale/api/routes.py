@@ -12,7 +12,9 @@ from langgraph.types import Command
 from pydantic import BaseModel, EmailStr, Field
 
 from toolscale.api.runner import stream_run
-from toolscale.api.security import check_password, current_user, hash_password, make_token
+from toolscale.api.security import check_password, current_user, hash_password, make_guest_token, make_token
+from toolscale.demo.examples import build_examples
+from toolscale.demo.seed import load_demo
 from toolscale.deps import Deps
 from toolscale.observability import enabled
 
@@ -77,29 +79,46 @@ async def login(body: Credentials, request: Request) -> dict[str, Any]:
     return {"token": make_token(u.id, d.settings.jwt_secret, d.settings.jwt_ttl_minutes), "user": {"id": u.id, "email": u.email}}
 
 
+@router.post("/auth/guest")
+async def guest(request: Request) -> dict[str, Any]:
+    d = deps_of(request)
+    if not d.settings.guest_enabled:
+        raise HTTPException(403, "guest mode is disabled")
+    token, uid = make_guest_token(d.settings.jwt_secret, d.settings.jwt_ttl_minutes)
+    return {"token": token, "user": {"id": uid, "email": "guest", "guest": True}, "notice": "You are not logged in. Your chats are kept only in server memory, not in the database, and are cleared when the server restarts."}
+
+
 @router.get("/auth/me")
 async def me(request: Request, user_id: str = Depends(current_user)) -> dict[str, Any]:
-    u = await deps_of(request).repo.user_by_id(user_id)
+    d = deps_of(request)
+    u = await d.repo_for(user_id).user_by_id(user_id)
     if not u:
         raise HTTPException(401, "unknown user")
-    return {"id": u.id, "email": u.email}
+    return {"id": u.id, "email": u.email, "guest": d.is_guest(user_id)}
+
+
+@router.get("/examples")
+async def examples(request: Request) -> dict[str, Any]:
+    d = deps_of(request)
+    demo = await load_demo(d)
+    return {"paypal_mode": d.settings.paypal_mode, "groups": build_examples(demo), "demo_data": {k: demo.get(k) for k in ("draft_invoices", "sent_invoices", "captures", "created_at")}}
 
 
 @router.get("/threads")
 async def threads(request: Request, user_id: str = Depends(current_user)) -> list[dict[str, Any]]:
-    rows = await deps_of(request).repo.list_threads(user_id)
+    rows = await deps_of(request).repo_for(user_id).list_threads(user_id)
     return [{"id": t.id, "title": t.title, "updated_at": t.updated_at} for t in rows]
 
 
 @router.post("/threads")
 async def new_thread(body: ThreadIn, request: Request, user_id: str = Depends(current_user)) -> dict[str, Any]:
-    t = await deps_of(request).repo.create_thread(user_id, body.title)
+    t = await deps_of(request).repo_for(user_id).create_thread(user_id, body.title)
     return {"id": t.id, "title": t.title}
 
 
 @router.delete("/threads/{thread_id}")
 async def del_thread(thread_id: str, request: Request, user_id: str = Depends(current_user)) -> dict[str, bool]:
-    if not await deps_of(request).repo.delete_thread(user_id, thread_id):
+    if not await deps_of(request).repo_for(user_id).delete_thread(user_id, thread_id):
         raise HTTPException(404, "thread not found")
     return {"ok": True}
 
@@ -107,10 +126,10 @@ async def del_thread(thread_id: str, request: Request, user_id: str = Depends(cu
 @router.get("/threads/{thread_id}/messages")
 async def messages(thread_id: str, request: Request, user_id: str = Depends(current_user)) -> dict[str, Any]:
     d = deps_of(request)
-    if not await d.repo.get_thread(user_id, thread_id):
+    if not await d.repo_for(user_id).get_thread(user_id, thread_id):
         raise HTTPException(404, "thread not found")
-    state = await d.graph.aget_state({"configurable": {"thread_id": f"{user_id}:{thread_id}"}})
-    pend = [c for c in await d.repo.pending_confirmations(user_id) if c.thread_id == thread_id]
+    state = await d.graph_for(user_id).aget_state({"configurable": {"thread_id": f"{user_id}:{thread_id}"}})
+    pend = [c for c in await d.repo_for(user_id).pending_confirmations(user_id) if c.thread_id == thread_id]
     return {"messages": (state.values or {}).get("messages", []), "pending": [{"confirmation_id": c.id, "run_id": c.run_id, "actions": c.actions} for c in pend]}
 
 
@@ -129,54 +148,54 @@ async def chat(body: ChatIn, request: Request, user_id: str = Depends(current_us
     d = deps_of(request)
     await rate_limit(d, user_id)
     if body.thread_id:
-        thread = await d.repo.get_thread(user_id, body.thread_id)
+        thread = await d.repo_for(user_id).get_thread(user_id, body.thread_id)
         if not thread:
             raise HTTPException(404, "thread not found")
     else:
-        thread = await d.repo.create_thread(user_id, body.message[:60])
-    pend = [c for c in await d.repo.pending_confirmations(user_id) if c.thread_id == thread.id]
+        thread = await d.repo_for(user_id).create_thread(user_id, body.message[:60])
+    pend = [c for c in await d.repo_for(user_id).pending_confirmations(user_id) if c.thread_id == thread.id]
     for c in pend:
-        await d.repo.decide_confirmation(c.id, "expired")
-        await d.repo.update_run(c.run_id, status="cancelled", error="superseded by a new message")
-    await d.repo.touch_thread(thread.id, body.message[:60])
-    run = await d.repo.create_run(user_id, thread.id, body.message)
+        await d.repo_for(user_id).decide_confirmation(c.id, "expired")
+        await d.repo_for(user_id).update_run(c.run_id, status="cancelled", error="superseded by a new message")
+    await d.repo_for(user_id).touch_thread(thread.id, body.message[:60])
+    run = await d.repo_for(user_id).create_run(user_id, thread.id, body.message)
     payload = {"messages": [{"role": "user", "content": body.message}], "user_id": user_id, "run_id": run.id, "today": ""}
-    return streaming(stream_run(d, user_id, thread.id, run.id, payload))
+    return streaming(stream_run(d, user_id, thread.id, run.id, payload, body.message))
 
 
 @router.post("/confirmations/{cid}")
 async def decide(cid: str, body: Decision, request: Request, user_id: str = Depends(current_user)) -> StreamingResponse:
     d = deps_of(request)
-    c = await d.repo.get_confirmation(user_id, cid)
+    c = await d.repo_for(user_id).get_confirmation(user_id, cid)
     if not c:
         raise HTTPException(404, "confirmation not found")
     if c.status != "pending":
         raise HTTPException(409, f"confirmation already {c.status}")
-    await d.repo.decide_confirmation(cid, "approved" if body.approved else "rejected")
-    await d.repo.update_run(c.run_id, status="running")
+    await d.repo_for(user_id).decide_confirmation(cid, "approved" if body.approved else "rejected")
+    await d.repo_for(user_id).update_run(c.run_id, status="running")
     cmd = Command(resume={"approved": body.approved, "step_ids": body.step_ids})
-    return streaming(stream_run(d, user_id, c.thread_id, c.run_id, cmd))
+    return streaming(stream_run(d, user_id, c.thread_id, c.run_id, cmd, "approval" if body.approved else "rejection"))
 
 
 @router.get("/confirmations")
 async def pending(request: Request, user_id: str = Depends(current_user)) -> list[dict[str, Any]]:
-    rows = await deps_of(request).repo.pending_confirmations(user_id)
+    rows = await deps_of(request).repo_for(user_id).pending_confirmations(user_id)
     return [{"confirmation_id": c.id, "run_id": c.run_id, "thread_id": c.thread_id, "actions": c.actions} for c in rows]
 
 
 @router.get("/runs")
 async def runs(request: Request, limit: int = 20, thread_id: str | None = None, user_id: str = Depends(current_user)) -> list[dict[str, Any]]:
-    rows = await deps_of(request).repo.list_runs(user_id, min(limit, 100), thread_id)
+    rows = await deps_of(request).repo_for(user_id).list_runs(user_id, min(limit, 100), thread_id)
     return [{"id": r.id, "thread_id": r.thread_id, "message": r.message, "status": r.status, "latency_ms": r.latency_ms, "created_at": r.created_at} for r in rows]
 
 
 @router.get("/runs/{run_id}")
 async def run_detail(run_id: str, request: Request, user_id: str = Depends(current_user)) -> dict[str, Any]:
     d = deps_of(request)
-    r = await d.repo.get_run(user_id, run_id)
+    r = await d.repo_for(user_id).get_run(user_id, run_id)
     if not r:
         raise HTTPException(404, "run not found")
-    calls = await d.repo.tool_calls(run_id)
+    calls = await d.repo_for(user_id).tool_calls(run_id)
     return {"id": r.id, "message": r.message, "status": r.status, "answer": r.answer, "error": r.error, "plan": r.plan, "latency_ms": r.latency_ms, "trace_id": r.trace_id, "tool_calls": [{"step_id": c.step_id, "tool_id": c.tool_id, "args": c.args, "status_code": c.status_code, "ok": bool(c.ok), "error": c.error, "latency_ms": c.latency_ms, "attempt": c.attempt} for c in calls]}
 
 
@@ -208,6 +227,12 @@ async def tool_detail(tool_id: str, request: Request) -> dict[str, Any]:
     if not t:
         raise HTTPException(404, "tool not found")
     return t.model_dump()
+
+
+@router.get("/cache/stats")
+async def cache_stats(request: Request) -> dict[str, Any]:
+    d = deps_of(request)
+    return {**(await d.cache.stats()), "max_mb": d.settings.redis_max_mb}
 
 
 @router.get("/eval/results")
