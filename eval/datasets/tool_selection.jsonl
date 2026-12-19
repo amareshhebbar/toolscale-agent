@@ -1,0 +1,85 @@
+{"query": "bill bob@example.com 50 dollars for consulting", "expected": ["paypal.invoices_create"], "service": "paypal"}
+{"query": "make a draft invoice for 120 USD to acme@corp.com", "expected": ["paypal.invoices_create"], "service": "paypal"}
+{"query": "email the invoice INV2-ABCD-1001 to the customer now", "expected": ["paypal.invoices_send"], "service": "paypal"}
+{"query": "nudge the client about invoice INV2-ZZZZ-2000 that is still unpaid", "expected": ["paypal.invoices_remind"], "service": "paypal"}
+{"query": "cancel the invoice INV2-QWER-3000 I already sent", "expected": ["paypal.invoices_cancel"], "service": "paypal"}
+{"query": "throw away my draft invoice INV2-DRAF-4000", "expected": ["paypal.invoices_delete"], "service": "paypal"}
+{"query": "show me all my invoices", "expected": ["paypal.invoices_list", "paypal.invoices_search_invoices"], "service": "paypal"}
+{"query": "find unpaid invoices sent to sam@example.com", "expected": ["paypal.invoices_search_invoices"], "service": "paypal"}
+{"query": "what's the status of invoice INV2-AAAA-1234", "expected": ["paypal.invoices_get"], "service": "paypal"}
+{"query": "the customer paid invoice INV2-CASH-1 in cash, mark it paid", "expected": ["paypal.invoices_payments"], "service": "paypal"}
+{"query": "give me the next invoice number", "expected": ["paypal.invoicing_generate_next_invoice_number"], "service": "paypal"}
+{"query": "make a QR code for invoice INV2-QR-9", "expected": ["paypal.invoices_generate_qr_code"], "service": "paypal"}
+{"query": "change the due date on invoice INV2-UPD-7", "expected": ["paypal.invoices_update"], "service": "paypal"}
+{"query": "list my invoice templates", "expected": ["paypal.templates_list"], "service": "paypal"}
+{"query": "what was my total sales volume last month", "expected": ["paypal.search_get"], "service": "paypal"}
+{"query": "pull all transactions between march 1 and march 31", "expected": ["paypal.search_get"], "service": "paypal"}
+{"query": "how much money is in my paypal account", "expected": ["paypal.balances_get"], "service": "paypal"}
+{"query": "what is my current balance in USD", "expected": ["paypal.balances_get"], "service": "paypal"}
+{"query": "is there a dispute open from user_123", "expected": ["paypal.disputes_list"], "service": "paypal"}
+{"query": "show disputes that need my response", "expected": ["paypal.disputes_list"], "service": "paypal"}
+{"query": "details of dispute PP-D-1001", "expected": ["paypal.disputes_get"], "service": "paypal"}
+{"query": "just accept the claim on dispute PP-D-1003 and refund them", "expected": ["paypal.disputes_accept_claim"], "service": "paypal"}
+{"query": "upload proof of delivery for dispute PP-D-1001", "expected": ["paypal.disputes_provide_evidence"], "service": "paypal"}
+{"query": "message the buyer on dispute PP-D-1001 that the package is on the way", "expected": ["paypal.disputes_send_message"], "service": "paypal"}
+{"query": "offer the buyer a 20 dollar partial refund to settle dispute PP-D-2", "expected": ["paypal.disputes_make_offer"], "service": "paypal"}
+{"query": "escalate dispute PP-D-5 to a claim", "expected": ["paypal.disputes_escalate"], "service": "paypal"}
+{"query": "appeal the decision on dispute PP-D-9", "expected": ["paypal.disputes_appeal"], "service": "paypal"}
+{"query": "refund the payment CAP-1001", "expected": ["paypal.captures_refund"], "service": "paypal"}
+{"query": "give the customer 15 dollars back on capture 5TY0", "expected": ["paypal.captures_refund"], "service": "paypal"}
+{"query": "look up refund 1JU08902", "expected": ["paypal.refunds_get"], "service": "paypal"}
+{"query": "show captured payment 2GG2", "expected": ["paypal.captures_get"], "service": "paypal"}
+{"query": "capture the money for authorization 0VF52814", "expected": ["paypal.authorizations_capture"], "service": "paypal"}
+{"query": "void authorization 0VF5 we are not shipping", "expected": ["paypal.authorizations_void"], "service": "paypal"}
+{"query": "reauthorize the expired authorization 8AA831015G517922L", "expected": ["paypal.authorizations_reauthorize"], "service": "paypal"}
+{"query": "start a checkout order for 30 dollars", "expected": ["paypal.orders_create"], "service": "paypal"}
+{"query": "capture payment for order 5O190127TN364715T", "expected": ["paypal.orders_capture"], "service": "paypal"}
+{"query": "what is the status of order 5O190127", "expected": ["paypal.orders_get"], "service": "paypal"}
+{"query": "authorize payment on order 9XY", "expected": ["paypal.orders_authorize"], "service": "paypal"}
+{"query": "add tracking number 1Z999 to order 5O19", "expected": ["paypal.orders_track_create"], "service": "paypal"}
+{"query": "pay my 3 freelancers 100 dollars each by email", "expected": ["paypal.payouts_post"], "service": "paypal"}
+{"query": "send 25 dollars to jane@example.com as a payout", "expected": ["paypal.payouts_post"], "service": "paypal"}
+{"query": "check payout batch FYXMPQTX4JC9N", "expected": ["paypal.payouts_get"], "service": "paypal"}
+{"query": "cancel unclaimed payout item 5KUDKLF8SDC7S", "expected": ["paypal.payouts_item_cancel"], "service": "paypal"}
+{"query": "create a monthly subscription plan for 9.99", "expected": ["paypal.plans_create"], "service": "paypal"}
+{"query": "list my billing plans", "expected": ["paypal.plans_list"], "service": "paypal"}
+{"query": "suspend subscription I-BW452GLLEP1G for non payment", "expected": ["paypal.subscriptions_suspend"], "service": "paypal"}
+{"query": "cancel subscription I-ABC123", "expected": ["paypal.subscriptions_cancel"], "service": "paypal"}
+{"query": "show subscription I-BW452GLLEP1G details", "expected": ["paypal.subscriptions_get"], "service": "paypal"}
+{"query": "add a new product called Yoga class to the catalog", "expected": ["paypal.products_create"], "service": "paypal"}
+{"query": "list products in my catalog", "expected": ["paypal.products_list"], "service": "paypal"}
+{"query": "register a webhook for payment events at https://x.com/hook", "expected": ["paypal.webhooks_post"], "service": "paypal"}
+{"query": "which webhooks do I have", "expected": ["paypal.webhooks_list"], "service": "paypal"}
+{"query": "simulate a PAYMENT.CAPTURE.COMPLETED webhook event", "expected": ["paypal.simulate_event_post"], "service": "paypal"}
+{"query": "verify this webhook signature", "expected": ["paypal.verify_webhook_signature_post"], "service": "paypal"}
+{"query": "add shipping tracking for transaction 8MC585209K746392H", "expected": ["paypal.trackers_post", "paypal.trackers_batch_post"], "service": "paypal"}
+{"query": "save this card as a payment token for later", "expected": ["paypal.payment_tokens_create", "paypal.setup_tokens_create"], "service": "paypal"}
+{"query": "delete vaulted payment token 8kk8451t", "expected": ["paypal.payment_tokens_delete"], "service": "paypal"}
+{"query": "list saved payment methods for customer 123", "expected": ["paypal.customer_payment_tokens_get"], "service": "paypal"}
+{"query": "onboard a new seller with partner referral", "expected": ["paypal.partner_referrals_create"], "service": "paypal"}
+{"query": "what payment methods can this buyer use", "expected": ["paypal.find_eligible_methods"], "service": "paypal"}
+{"query": "create a stripe customer for anna@x.com", "expected": ["stripe.post_customers"], "service": "stripe"}
+{"query": "list stripe charges", "expected": ["stripe.get_charges"], "service": "stripe"}
+{"query": "create a stripe payment intent for 20 usd", "expected": ["stripe.post_payment_intents"], "service": "stripe"}
+{"query": "stripe balance", "expected": ["stripe.get_balance"], "service": "stripe"}
+{"query": "list all disputes in stripe", "expected": ["stripe.get_disputes"], "service": "stripe"}
+{"query": "create a stripe payout to my bank", "expected": ["stripe.post_payouts"], "service": "stripe"}
+{"query": "search stripe customers by email", "expected": ["stripe.get_customers_search"], "service": "stripe"}
+{"query": "create a stripe product called Pro plan", "expected": ["stripe.post_products"], "service": "stripe"}
+{"query": "open an issue in github repo acme/api titled login bug", "expected": ["github.issues_create"], "service": "github"}
+{"query": "open a pull request on github from feature branch to main", "expected": ["github.pulls_create"], "service": "github"}
+{"query": "merge github pull request 42", "expected": ["github.pulls_merge"], "service": "github"}
+{"query": "create a new github repository called demo", "expected": ["github.repos_create_for_authenticated_user"], "service": "github"}
+{"query": "list issues in the github repo acme/api", "expected": ["github.issues_list_for_repo"], "service": "github"}
+{"query": "publish a github release v1.2.0", "expected": ["github.repos_create_release"], "service": "github"}
+{"query": "create a github gist with this snippet", "expected": ["github.gists_create"], "service": "github"}
+{"query": "show github workflow runs for repo acme/api", "expected": ["github.actions_list_workflow_runs_for_repo", "github.actions_list_workflow_runs"], "service": "github"}
+{"query": "read README.md from github repo acme/api", "expected": ["github.repos_get_content"], "service": "github"}
+{"query": "post hello team to the slack channel general", "expected": ["slack.chat_post_message"], "service": "slack"}
+{"query": "list slack channels", "expected": ["slack.conversations_list"], "service": "slack"}
+{"query": "add a thumbs up reaction to that slack message", "expected": ["slack.reactions_add"], "service": "slack"}
+{"query": "invite user U123 to slack channel C9", "expected": ["slack.conversations_invite"], "service": "slack"}
+{"query": "send an sms to +15551234567 with twilio saying hi", "expected": ["twilio.create_message"], "service": "twilio"}
+{"query": "call +15551234567 using twilio", "expected": ["twilio.create_call"], "service": "twilio"}
+{"query": "list twilio text messages I sent", "expected": ["twilio.list_message"], "service": "twilio"}
+{"query": "send a verification code by sms with twilio verify", "expected": ["twilio.create_verification"], "service": "twilio"}

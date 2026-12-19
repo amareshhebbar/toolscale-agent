@@ -1,0 +1,2952 @@
+{
+ "created_at": "2026-12-18T17:42:36+00:00",
+ "scales": [
+  "paypal_core",
+  "paypal",
+  "t500",
+  "t2000",
+  "all"
+ ],
+ "strategies": [
+  "bm25",
+  "dense",
+  "hybrid",
+  "hybrid_rerank",
+  "full"
+ ],
+ "selection": {
+  "paypal_core": {
+   "_build_s": 0.05,
+   "bm25": {
+    "n": 42,
+    "top1": 0.6429,
+    "recall@3": 0.8095,
+    "recall@8": 0.8571,
+    "mrr": 0.721,
+    "p50_ms": 0.12,
+    "p95_ms": 0.37
+   },
+   "dense": {
+    "n": 42,
+    "top1": 0.6905,
+    "recall@3": 0.7381,
+    "recall@8": 0.9048,
+    "mrr": 0.7344,
+    "p50_ms": 1.09,
+    "p95_ms": 1.73
+   },
+   "hybrid": {
+    "n": 42,
+    "top1": 0.5952,
+    "recall@3": 0.7619,
+    "recall@8": 0.8571,
+    "mrr": 0.6933,
+    "p50_ms": 1.23,
+    "p95_ms": 1.42
+   },
+   "hybrid_rerank": {
+    "n": 42,
+    "top1": 0.6429,
+    "recall@3": 0.8095,
+    "recall@8": 0.881,
+    "mrr": 0.7371,
+    "p50_ms": 5.42,
+    "p95_ms": 5.71
+   },
+   "full": {
+    "n": 42,
+    "top1": 0.6429,
+    "recall@3": 0.8095,
+    "recall@8": 0.881,
+    "mrr": 0.7371,
+    "p50_ms": 5.56,
+    "p95_ms": 5.92
+   }
+  },
+  "paypal": {
+   "_build_s": 0.05,
+   "bm25": {
+    "n": 60,
+    "top1": 0.6333,
+    "recall@3": 0.8,
+    "recall@8": 0.9,
+    "mrr": 0.7285,
+    "p50_ms": 0.15,
+    "p95_ms": 0.21
+   },
+   "dense": {
+    "n": 60,
+    "top1": 0.6833,
+    "recall@3": 0.75,
+    "recall@8": 0.8833,
+    "mrr": 0.7407,
+    "p50_ms": 1.01,
+    "p95_ms": 1.16
+   },
+   "hybrid": {
+    "n": 60,
+    "top1": 0.65,
+    "recall@3": 0.7667,
+    "recall@8": 0.9167,
+    "mrr": 0.7376,
+    "p50_ms": 1.25,
+    "p95_ms": 1.45
+   },
+   "hybrid_rerank": {
+    "n": 60,
+    "top1": 0.6833,
+    "recall@3": 0.8,
+    "recall@8": 0.9167,
+    "mrr": 0.7617,
+    "p50_ms": 4.43,
+    "p95_ms": 5.77
+   },
+   "full": {
+    "n": 60,
+    "top1": 0.6833,
+    "recall@3": 0.8,
+    "recall@8": 0.9167,
+    "mrr": 0.7617,
+    "p50_ms": 4.29,
+    "p95_ms": 5.28
+   }
+  },
+  "t500": {
+   "_build_s": 0.18,
+   "bm25": {
+    "n": 62,
+    "top1": 0.5645,
+    "recall@3": 0.7903,
+    "recall@8": 0.9194,
+    "mrr": 0.6862,
+    "p50_ms": 0.27,
+    "p95_ms": 0.39
+   },
+   "dense": {
+    "n": 62,
+    "top1": 0.629,
+    "recall@3": 0.7581,
+    "recall@8": 0.8548,
+    "mrr": 0.7085,
+    "p50_ms": 1.17,
+    "p95_ms": 1.56
+   },
+   "hybrid": {
+    "n": 62,
+    "top1": 0.5806,
+    "recall@3": 0.8065,
+    "recall@8": 0.9032,
+    "mrr": 0.7036,
+    "p50_ms": 1.65,
+    "p95_ms": 1.9
+   },
+   "hybrid_rerank": {
+    "n": 62,
+    "top1": 0.5806,
+    "recall@3": 0.8226,
+    "recall@8": 0.9032,
+    "mrr": 0.7089,
+    "p50_ms": 4.61,
+    "p95_ms": 6.24
+   },
+   "full": {
+    "n": 62,
+    "top1": 0.6129,
+    "recall@3": 0.8226,
+    "recall@8": 0.9032,
+    "mrr": 0.725,
+    "p50_ms": 4.64,
+    "p95_ms": 5.58
+   }
+  },
+  "t2000": {
+   "_build_s": 0.74,
+   "bm25": {
+    "n": 74,
+    "top1": 0.5541,
+    "recall@3": 0.6892,
+    "recall@8": 0.7973,
+    "mrr": 0.6359,
+    "p50_ms": 1.56,
+    "p95_ms": 3.09
+   },
+   "dense": {
+    "n": 74,
+    "top1": 0.5541,
+    "recall@3": 0.7162,
+    "recall@8": 0.7973,
+    "mrr": 0.6436,
+    "p50_ms": 2.25,
+    "p95_ms": 2.44
+   },
+   "hybrid": {
+    "n": 74,
+    "top1": 0.5811,
+    "recall@3": 0.7432,
+    "recall@8": 0.8649,
+    "mrr": 0.6731,
+    "p50_ms": 3.15,
+    "p95_ms": 4.04
+   },
+   "hybrid_rerank": {
+    "n": 74,
+    "top1": 0.5541,
+    "recall@3": 0.7568,
+    "recall@8": 0.8514,
+    "mrr": 0.6626,
+    "p50_ms": 6.61,
+    "p95_ms": 9.95
+   },
+   "full": {
+    "n": 74,
+    "top1": 0.5946,
+    "recall@3": 0.7703,
+    "recall@8": 0.8514,
+    "mrr": 0.6908,
+    "p50_ms": 7.89,
+    "p95_ms": 11.58
+   }
+  },
+  "all": {
+   "_build_s": 1.76,
+   "bm25": {
+    "n": 85,
+    "top1": 0.5294,
+    "recall@3": 0.6235,
+    "recall@8": 0.7176,
+    "mrr": 0.5887,
+    "p50_ms": 3.87,
+    "p95_ms": 5.87
+   },
+   "dense": {
+    "n": 85,
+    "top1": 0.5294,
+    "recall@3": 0.6588,
+    "recall@8": 0.7647,
+    "mrr": 0.6081,
+    "p50_ms": 2.36,
+    "p95_ms": 2.8
+   },
+   "hybrid": {
+    "n": 85,
+    "top1": 0.5059,
+    "recall@3": 0.6588,
+    "recall@8": 0.8118,
+    "mrr": 0.6054,
+    "p50_ms": 6.79,
+    "p95_ms": 9.51
+   },
+   "hybrid_rerank": {
+    "n": 85,
+    "top1": 0.4588,
+    "recall@3": 0.6706,
+    "recall@8": 0.8118,
+    "mrr": 0.5869,
+    "p50_ms": 7.13,
+    "p95_ms": 8.48
+   },
+   "full": {
+    "n": 85,
+    "top1": 0.5176,
+    "recall@3": 0.7059,
+    "recall@8": 0.8235,
+    "mrr": 0.6326,
+    "p50_ms": 11.85,
+    "p95_ms": 19.37
+   }
+  }
+ },
+ "tool_counts": {
+  "paypal_core": 53,
+  "paypal": 118,
+  "t500": 503,
+  "t2000": 2003,
+  "all": 3649
+ },
+ "embedder": "hash",
+ "reranker": "lexical",
+ "per_query": {
+  "paypal_core/bm25": [
+   {
+    "query": "bill bob@example.com 50 dollars for consulting",
+    "expected": [
+     "paypal.invoices_create"
+    ],
+    "got": [
+     "paypal.disputes_get",
+     "paypal.invoicing_generate_next_invoice_number",
+     "paypal.invoices_get"
+    ]
+   },
+   {
+    "query": "nudge the client about invoice INV2-ZZZZ-2000 that is still unpaid",
+    "expected": [
+     "paypal.invoices_remind"
+    ],
+    "got": [
+     "paypal.authorizations_reauthorize",
+     "paypal.invoices_get",
+     "paypal.invoices_delete"
+    ]
+   },
+   {
+    "query": "what's the status of invoice INV2-AAAA-1234",
+    "expected": [
+     "paypal.invoices_get"
+    ],
+    "got": [
+     "paypal.disputes_accept_claim",
+     "paypal.disputes_adjudicate",
+     "paypal.disputes_get"
+    ]
+   },
+   {
+    "query": "what was my total sales volume last month",
+    "expected": [
+     "paypal.search_get"
+    ],
+    "got": [
+     "paypal.invoices_search_invoices",
+     "paypal.invoices_list",
+     "paypal.invoicing_generate_next_invoice_number"
+    ]
+   },
+   {
+    "query": "how much money is in my paypal account",
+    "expected": [
+     "paypal.balances_get"
+    ],
+    "got": [
+     "paypal.disputes_accept_claim",
+     "paypal.authorizations_reauthorize",
+     "paypal.captures_refund"
+    ]
+   },
+   {
+    "query": "pay my 3 freelancers 100 dollars each by email",
+    "expected": [
+     "paypal.payouts_post"
+    ],
+    "got": [
+     "paypal.orders_confirm",
+     "paypal.invoices_cancel",
+     "paypal.invoices_create"
+    ]
+   }
+  ],
+  "paypal_core/dense": [
+   {
+    "query": "bill bob@example.com 50 dollars for consulting",
+    "expected": [
+     "paypal.invoices_create"
+    ],
+    "got": [
+     "paypal.disputes_provide_supporting_info",
+     "paypal.orders_track_create",
+     "paypal.disputes_adjudicate"
+    ]
+   },
+   {
+    "query": "nudge the client about invoice INV2-ZZZZ-2000 that is still unpaid",
+    "expected": [
+     "paypal.invoices_remind"
+    ],
+    "got": [
+     "paypal.invoices_create",
+     "paypal.invoices_send",
+     "paypal.invoices_delete"
+    ]
+   },
+   {
+    "query": "how much money is in my paypal account",
+    "expected": [
+     "paypal.balances_get"
+    ],
+    "got": [
+     "paypal.authorizations_reauthorize",
+     "paypal.invoicing_generate_next_invoice_number",
+     "paypal.orders_create"
+    ]
+   },
+   {
+    "query": "pay my 3 freelancers 100 dollars each by email",
+    "expected": [
+     "paypal.payouts_post"
+    ],
+    "got": [
+     "paypal.balances_get",
+     "paypal.search_get",
+     "paypal.invoices_refunds"
+    ]
+   }
+  ],
+  "paypal_core/hybrid": [
+   {
+    "query": "bill bob@example.com 50 dollars for consulting",
+    "expected": [
+     "paypal.invoices_create"
+    ],
+    "got": [
+     "paypal.orders_track_create",
+     "paypal.invoicing_generate_next_invoice_number",
+     "paypal.orders_get"
+    ]
+   },
+   {
+    "query": "nudge the client about invoice INV2-ZZZZ-2000 that is still unpaid",
+    "expected": [
+     "paypal.invoices_remind"
+    ],
+    "got": [
+     "paypal.invoices_delete",
+     "paypal.invoices_send",
+     "paypal.invoices_list"
+    ]
+   },
+   {
+    "query": "what's the status of invoice INV2-AAAA-1234",
+    "expected": [
+     "paypal.invoices_get"
+    ],
+    "got": [
+     "paypal.invoices_create",
+     "paypal.invoices_send",
+     "paypal.orders_patch"
+    ]
+   },
+   {
+    "query": "what was my total sales volume last month",
+    "expected": [
+     "paypal.search_get"
+    ],
+    "got": [
+     "paypal.invoices_search_invoices",
+     "paypal.payouts_get",
+     "paypal.invoicing_generate_next_invoice_number"
+    ]
+   },
+   {
+    "query": "how much money is in my paypal account",
+    "expected": [
+     "paypal.balances_get"
+    ],
+    "got": [
+     "paypal.authorizations_reauthorize",
+     "paypal.disputes_accept_claim",
+     "paypal.captures_refund"
+    ]
+   },
+   {
+    "query": "pay my 3 freelancers 100 dollars each by email",
+    "expected": [
+     "paypal.payouts_post"
+    ],
+    "got": [
+     "paypal.orders_confirm",
+     "paypal.invoices_cancel",
+     "paypal.invoices_search_invoices"
+    ]
+   }
+  ],
+  "paypal_core/hybrid_rerank": [
+   {
+    "query": "bill bob@example.com 50 dollars for consulting",
+    "expected": [
+     "paypal.invoices_create"
+    ],
+    "got": [
+     "paypal.orders_track_create",
+     "paypal.invoicing_generate_next_invoice_number",
+     "paypal.orders_get"
+    ]
+   },
+   {
+    "query": "nudge the client about invoice INV2-ZZZZ-2000 that is still unpaid",
+    "expected": [
+     "paypal.invoices_remind"
+    ],
+    "got": [
+     "paypal.invoices_delete",
+     "paypal.invoices_send",
+     "paypal.invoices_list"
+    ]
+   },
+   {
+    "query": "what was my total sales volume last month",
+    "expected": [
+     "paypal.search_get"
+    ],
+    "got": [
+     "paypal.invoices_search_invoices",
+     "paypal.payouts_get",
+     "paypal.invoicing_generate_next_invoice_number"
+    ]
+   },
+   {
+    "query": "how much money is in my paypal account",
+    "expected": [
+     "paypal.balances_get"
+    ],
+    "got": [
+     "paypal.disputes_accept_claim",
+     "paypal.authorizations_reauthorize",
+     "paypal.captures_refund"
+    ]
+   },
+   {
+    "query": "pay my 3 freelancers 100 dollars each by email",
+    "expected": [
+     "paypal.payouts_post"
+    ],
+    "got": [
+     "paypal.orders_confirm",
+     "paypal.invoices_cancel",
+     "paypal.invoices_search_invoices"
+    ]
+   }
+  ],
+  "paypal_core/full": [
+   {
+    "query": "bill bob@example.com 50 dollars for consulting",
+    "expected": [
+     "paypal.invoices_create"
+    ],
+    "got": [
+     "paypal.orders_track_create",
+     "paypal.invoicing_generate_next_invoice_number",
+     "paypal.orders_get"
+    ]
+   },
+   {
+    "query": "nudge the client about invoice INV2-ZZZZ-2000 that is still unpaid",
+    "expected": [
+     "paypal.invoices_remind"
+    ],
+    "got": [
+     "paypal.invoices_delete",
+     "paypal.invoices_send",
+     "paypal.invoices_list"
+    ]
+   },
+   {
+    "query": "what was my total sales volume last month",
+    "expected": [
+     "paypal.search_get"
+    ],
+    "got": [
+     "paypal.invoices_search_invoices",
+     "paypal.payouts_get",
+     "paypal.invoicing_generate_next_invoice_number"
+    ]
+   },
+   {
+    "query": "how much money is in my paypal account",
+    "expected": [
+     "paypal.balances_get"
+    ],
+    "got": [
+     "paypal.disputes_accept_claim",
+     "paypal.authorizations_reauthorize",
+     "paypal.captures_refund"
+    ]
+   },
+   {
+    "query": "pay my 3 freelancers 100 dollars each by email",
+    "expected": [
+     "paypal.payouts_post"
+    ],
+    "got": [
+     "paypal.orders_confirm",
+     "paypal.invoices_cancel",
+     "paypal.invoices_search_invoices"
+    ]
+   }
+  ],
+  "paypal/bm25": [
+   {
+    "query": "bill bob@example.com 50 dollars for consulting",
+    "expected": [
+     "paypal.invoices_create"
+    ],
+    "got": [
+     "paypal.plans_list",
+     "paypal.plans_create",
+     "paypal.plans_update_pricing_schemes"
+    ]
+   },
+   {
+    "query": "nudge the client about invoice INV2-ZZZZ-2000 that is still unpaid",
+    "expected": [
+     "paypal.invoices_remind"
+    ],
+    "got": [
+     "paypal.server_callback",
+     "paypal.authorizations_reauthorize",
+     "paypal.invoices_get"
+    ]
+   },
+   {
+    "query": "what's the status of invoice INV2-AAAA-1234",
+    "expected": [
+     "paypal.invoices_get"
+    ],
+    "got": [
+     "paypal.invoice_connection_details_get",
+     "paypal.invoices_search_invoices",
+     "paypal.invoices_create"
+    ]
+   },
+   {
+    "query": "what was my total sales volume last month",
+    "expected": [
+     "paypal.search_get"
+    ],
+    "got": [
+     "paypal.plans_update_pricing_schemes",
+     "paypal.invoices_search_invoices",
+     "paypal.products_list"
+    ]
+   },
+   {
+    "query": "how much money is in my paypal account",
+    "expected": [
+     "paypal.balances_get"
+    ],
+    "got": [
+     "paypal.disputes_accept_claim",
+     "paypal.connections_get",
+     "paypal.invoice_connection_details_get"
+    ]
+   },
+   {
+    "query": "pay my 3 freelancers 100 dollars each by email",
+    "expected": [
+     "paypal.payouts_post"
+    ],
+    "got": [
+     "paypal.orders_confirm",
+     "paypal.invoices_cancel",
+     "paypal.simulate_event_post"
+    ]
+   }
+  ],
+  "paypal/dense": [
+   {
+    "query": "bill bob@example.com 50 dollars for consulting",
+    "expected": [
+     "paypal.invoices_create"
+    ],
+    "got": [
+     "paypal.webhooks_lookup_post",
+     "paypal.webhooks_lookup_list",
+     "paypal.trackers_get"
+    ]
+   },
+   {
+    "query": "nudge the client about invoice INV2-ZZZZ-2000 that is still unpaid",
+    "expected": [
+     "paypal.invoices_remind"
+    ],
+    "got": [
+     "paypal.invoices_create",
+     "paypal.invoices_send",
+     "paypal.invoices_delete"
+    ]
+   },
+   {
+    "query": "what's the status of invoice INV2-AAAA-1234",
+    "expected": [
+     "paypal.invoices_get"
+    ],
+    "got": [
+     "paypal.invoice_connection_details_get",
+     "paypal.invoices_send",
+     "paypal.invoices_create"
+    ]
+   },
+   {
+    "query": "what was my total sales volume last month",
+    "expected": [
+     "paypal.search_get"
+    ],
+    "got": [
+     "paypal.invoices_search_invoices",
+     "paypal.setup_tokens_create",
+     "paypal.setup_tokens_get"
+    ]
+   },
+   {
+    "query": "how much money is in my paypal account",
+    "expected": [
+     "paypal.balances_get"
+    ],
+    "got": [
+     "paypal.authorizations_reauthorize",
+     "paypal.trackers_batch_post",
+     "paypal.trackers_post"
+    ]
+   },
+   {
+    "query": "give the customer 15 dollars back on capture 5TY0",
+    "expected": [
+     "paypal.captures_refund"
+    ],
+    "got": [
+     "paypal.disputes_accept_offer",
+     "paypal.subscriptions_capture",
+     "paypal.authorizations_capture"
+    ]
+   },
+   {
+    "query": "pay my 3 freelancers 100 dollars each by email",
+    "expected": [
+     "paypal.payouts_post"
+    ],
+    "got": [
+     "paypal.balances_get",
+     "paypal.search_get",
+     "paypal.templates_list"
+    ]
+   }
+  ],
+  "paypal/hybrid": [
+   {
+    "query": "bill bob@example.com 50 dollars for consulting",
+    "expected": [
+     "paypal.invoices_create"
+    ],
+    "got": [
+     "paypal.plans_update_pricing_schemes",
+     "paypal.plans_create",
+     "paypal.plans_list"
+    ]
+   },
+   {
+    "query": "nudge the client about invoice INV2-ZZZZ-2000 that is still unpaid",
+    "expected": [
+     "paypal.invoices_remind"
+    ],
+    "got": [
+     "paypal.invoices_delete",
+     "paypal.invoices_send",
+     "paypal.invoices_list"
+    ]
+   },
+   {
+    "query": "what was my total sales volume last month",
+    "expected": [
+     "paypal.search_get"
+    ],
+    "got": [
+     "paypal.invoices_search_invoices",
+     "paypal.payouts_get",
+     "paypal.plans_update_pricing_schemes"
+    ]
+   },
+   {
+    "query": "how much money is in my paypal account",
+    "expected": [
+     "paypal.balances_get"
+    ],
+    "got": [
+     "paypal.authorizations_reauthorize",
+     "paypal.trackers_batch_post",
+     "paypal.trackers_post"
+    ]
+   },
+   {
+    "query": "pay my 3 freelancers 100 dollars each by email",
+    "expected": [
+     "paypal.payouts_post"
+    ],
+    "got": [
+     "paypal.templates_list",
+     "paypal.orders_confirm",
+     "paypal.invoices_cancel"
+    ]
+   }
+  ],
+  "paypal/hybrid_rerank": [
+   {
+    "query": "bill bob@example.com 50 dollars for consulting",
+    "expected": [
+     "paypal.invoices_create"
+    ],
+    "got": [
+     "paypal.plans_update_pricing_schemes",
+     "paypal.plans_create",
+     "paypal.plans_list"
+    ]
+   },
+   {
+    "query": "nudge the client about invoice INV2-ZZZZ-2000 that is still unpaid",
+    "expected": [
+     "paypal.invoices_remind"
+    ],
+    "got": [
+     "paypal.invoices_delete",
+     "paypal.invoices_send",
+     "paypal.invoices_list"
+    ]
+   },
+   {
+    "query": "what was my total sales volume last month",
+    "expected": [
+     "paypal.search_get"
+    ],
+    "got": [
+     "paypal.invoices_search_invoices",
+     "paypal.payouts_get",
+     "paypal.plans_update_pricing_schemes"
+    ]
+   },
+   {
+    "query": "how much money is in my paypal account",
+    "expected": [
+     "paypal.balances_get"
+    ],
+    "got": [
+     "paypal.disputes_accept_claim",
+     "paypal.authorizations_reauthorize",
+     "paypal.webhooks_lookup_post"
+    ]
+   },
+   {
+    "query": "pay my 3 freelancers 100 dollars each by email",
+    "expected": [
+     "paypal.payouts_post"
+    ],
+    "got": [
+     "paypal.templates_list",
+     "paypal.orders_confirm",
+     "paypal.invoices_cancel"
+    ]
+   }
+  ],
+  "paypal/full": [
+   {
+    "query": "bill bob@example.com 50 dollars for consulting",
+    "expected": [
+     "paypal.invoices_create"
+    ],
+    "got": [
+     "paypal.plans_update_pricing_schemes",
+     "paypal.plans_create",
+     "paypal.plans_list"
+    ]
+   },
+   {
+    "query": "nudge the client about invoice INV2-ZZZZ-2000 that is still unpaid",
+    "expected": [
+     "paypal.invoices_remind"
+    ],
+    "got": [
+     "paypal.invoices_delete",
+     "paypal.invoices_send",
+     "paypal.invoices_list"
+    ]
+   },
+   {
+    "query": "what was my total sales volume last month",
+    "expected": [
+     "paypal.search_get"
+    ],
+    "got": [
+     "paypal.invoices_search_invoices",
+     "paypal.payouts_get",
+     "paypal.plans_update_pricing_schemes"
+    ]
+   },
+   {
+    "query": "how much money is in my paypal account",
+    "expected": [
+     "paypal.balances_get"
+    ],
+    "got": [
+     "paypal.disputes_accept_claim",
+     "paypal.authorizations_reauthorize",
+     "paypal.webhooks_lookup_post"
+    ]
+   },
+   {
+    "query": "pay my 3 freelancers 100 dollars each by email",
+    "expected": [
+     "paypal.payouts_post"
+    ],
+    "got": [
+     "paypal.templates_list",
+     "paypal.orders_confirm",
+     "paypal.invoices_cancel"
+    ]
+   }
+  ],
+  "t500/bm25": [
+   {
+    "query": "bill bob@example.com 50 dollars for consulting",
+    "expected": [
+     "paypal.invoices_create"
+    ],
+    "got": [
+     "stripe.post_billing_meters_id",
+     "stripe.get_billing_meters_id",
+     "stripe.post_billing_alerts"
+    ]
+   },
+   {
+    "query": "nudge the client about invoice INV2-ZZZZ-2000 that is still unpaid",
+    "expected": [
+     "paypal.invoices_remind"
+    ],
+    "got": [
+     "stripe.post_invoices_invoice_remove_lines",
+     "paypal.invoices_get",
+     "paypal.invoices_delete"
+    ]
+   },
+   {
+    "query": "what was my total sales volume last month",
+    "expected": [
+     "paypal.search_get"
+    ],
+    "got": [
+     "twilio.list_usage_record_last_month",
+     "paypal.invoices_search_invoices",
+     "paypal.plans_update_pricing_schemes"
+    ]
+   },
+   {
+    "query": "how much money is in my paypal account",
+    "expected": [
+     "paypal.balances_get"
+    ],
+    "got": [
+     "paypal.disputes_accept_claim",
+     "paypal.captures_refund",
+     "paypal.connections_get"
+    ]
+   },
+   {
+    "query": "pay my 3 freelancers 100 dollars each by email",
+    "expected": [
+     "paypal.payouts_post"
+    ],
+    "got": [
+     "github.repos_get_punch_card_stats",
+     "paypal.orders_confirm",
+     "github.users_list_public_emails_for_authenticated_user"
+    ]
+   }
+  ],
+  "t500/dense": [
+   {
+    "query": "bill bob@example.com 50 dollars for consulting",
+    "expected": [
+     "paypal.invoices_create"
+    ],
+    "got": [
+     "stripe.post_identity_verification_sessions_session_redact",
+     "slack.workflows_update_step",
+     "github.actions_get_workflow_run"
+    ]
+   },
+   {
+    "query": "nudge the client about invoice INV2-ZZZZ-2000 that is still unpaid",
+    "expected": [
+     "paypal.invoices_remind"
+    ],
+    "got": [
+     "paypal.invoices_create",
+     "paypal.invoices_send",
+     "paypal.invoices_delete"
+    ]
+   },
+   {
+    "query": "what's the status of invoice INV2-AAAA-1234",
+    "expected": [
+     "paypal.invoices_get"
+    ],
+    "got": [
+     "paypal.invoice_connection_details_get",
+     "twilio.create_function",
+     "paypal.invoices_send"
+    ]
+   },
+   {
+    "query": "what was my total sales volume last month",
+    "expected": [
+     "paypal.search_get"
+    ],
+    "got": [
+     "twilio.list_usage_record_last_month",
+     "stripe.post_payment_intents_intent_verify_microdeposits",
+     "paypal.invoices_search_invoices"
+    ]
+   },
+   {
+    "query": "how much money is in my paypal account",
+    "expected": [
+     "paypal.balances_get"
+    ],
+    "got": [
+     "stripe.post_accounts_account_external_accounts_id",
+     "stripe.get_accounts_account_external_accounts",
+     "twilio.fetch_notification"
+    ]
+   },
+   {
+    "query": "upload proof of delivery for dispute PP-D-1001",
+    "expected": [
+     "paypal.disputes_provide_evidence"
+    ],
+    "got": [
+     "github.actions_get_workflow_run",
+     "paypal.disputes_list",
+     "paypal.disputes_escalate"
+    ]
+   },
+   {
+    "query": "give the customer 15 dollars back on capture 5TY0",
+    "expected": [
+     "paypal.captures_refund"
+    ],
+    "got": [
+     "stripe.get_customers_customer_cash_balance",
+     "paypal.disputes_accept_offer",
+     "paypal.subscriptions_capture"
+    ]
+   },
+   {
+    "query": "pay my 3 freelancers 100 dollars each by email",
+    "expected": [
+     "paypal.payouts_post"
+    ],
+    "got": [
+     "twilio.list_incoming_phone_number_assigned_add_on",
+     "github.users_list_public_emails_for_authenticated_user",
+     "github.agent_automations_list_repo_automations"
+    ]
+   },
+   {
+    "query": "register a webhook for payment events at https://x.com/hook",
+    "expected": [
+     "paypal.webhooks_post"
+    ],
+    "got": [
+     "paypal.simulate_event_post",
+     "paypal.orders_authorize",
+     "paypal.payment_tokens_create"
+    ]
+   }
+  ],
+  "t500/hybrid": [
+   {
+    "query": "bill bob@example.com 50 dollars for consulting",
+    "expected": [
+     "paypal.invoices_create"
+    ],
+    "got": [
+     "stripe.post_billing_meters_id",
+     "stripe.post_billing_alerts",
+     "stripe.get_billing_meters_id"
+    ]
+   },
+   {
+    "query": "nudge the client about invoice INV2-ZZZZ-2000 that is still unpaid",
+    "expected": [
+     "paypal.invoices_remind"
+    ],
+    "got": [
+     "paypal.invoices_delete",
+     "paypal.invoices_send",
+     "paypal.invoices_list"
+    ]
+   },
+   {
+    "query": "what was my total sales volume last month",
+    "expected": [
+     "paypal.search_get"
+    ],
+    "got": [
+     "twilio.list_usage_record_last_month",
+     "paypal.invoices_search_invoices",
+     "twilio.update_service_conversation_participant"
+    ]
+   },
+   {
+    "query": "how much money is in my paypal account",
+    "expected": [
+     "paypal.balances_get"
+    ],
+    "got": [
+     "stripe.post_accounts_account_external_accounts_id",
+     "stripe.get_accounts_account_external_accounts",
+     "stripe.get_financial_connections_accounts_account"
+    ]
+   },
+   {
+    "query": "give the customer 15 dollars back on capture 5TY0",
+    "expected": [
+     "paypal.captures_refund"
+    ],
+    "got": [
+     "paypal.subscriptions_capture",
+     "paypal.authorizations_capture",
+     "stripe.get_customers_customer_cash_balance"
+    ]
+   },
+   {
+    "query": "pay my 3 freelancers 100 dollars each by email",
+    "expected": [
+     "paypal.payouts_post"
+    ],
+    "got": [
+     "github.users_list_public_emails_for_authenticated_user",
+     "stripe.get_events",
+     "paypal.templates_list"
+    ]
+   }
+  ],
+  "t500/hybrid_rerank": [
+   {
+    "query": "bill bob@example.com 50 dollars for consulting",
+    "expected": [
+     "paypal.invoices_create"
+    ],
+    "got": [
+     "stripe.post_billing_meters_id",
+     "stripe.post_billing_alerts",
+     "stripe.get_billing_meters_id"
+    ]
+   },
+   {
+    "query": "nudge the client about invoice INV2-ZZZZ-2000 that is still unpaid",
+    "expected": [
+     "paypal.invoices_remind"
+    ],
+    "got": [
+     "stripe.post_invoices_invoice_remove_lines",
+     "paypal.invoices_delete",
+     "paypal.invoices_send"
+    ]
+   },
+   {
+    "query": "what's the status of invoice INV2-AAAA-1234",
+    "expected": [
+     "paypal.invoices_get"
+    ],
+    "got": [
+     "paypal.invoice_connection_details_get",
+     "paypal.invoices_create",
+     "stripe.get_invoices_search"
+    ]
+   },
+   {
+    "query": "what was my total sales volume last month",
+    "expected": [
+     "paypal.search_get"
+    ],
+    "got": [
+     "twilio.list_usage_record_last_month",
+     "paypal.invoices_search_invoices",
+     "twilio.update_service_conversation_participant"
+    ]
+   },
+   {
+    "query": "how much money is in my paypal account",
+    "expected": [
+     "paypal.balances_get"
+    ],
+    "got": [
+     "paypal.authorizations_reauthorize",
+     "stripe.post_accounts_account_external_accounts_id",
+     "stripe.get_accounts_account_external_accounts"
+    ]
+   },
+   {
+    "query": "pay my 3 freelancers 100 dollars each by email",
+    "expected": [
+     "paypal.payouts_post"
+    ],
+    "got": [
+     "github.users_list_public_emails_for_authenticated_user",
+     "github.repos_get_punch_card_stats",
+     "stripe.get_events"
+    ]
+   }
+  ],
+  "t500/full": [
+   {
+    "query": "bill bob@example.com 50 dollars for consulting",
+    "expected": [
+     "paypal.invoices_create"
+    ],
+    "got": [
+     "stripe.post_billing_meters_id",
+     "stripe.post_billing_alerts",
+     "stripe.get_billing_meters_id"
+    ]
+   },
+   {
+    "query": "nudge the client about invoice INV2-ZZZZ-2000 that is still unpaid",
+    "expected": [
+     "paypal.invoices_remind"
+    ],
+    "got": [
+     "paypal.invoices_delete",
+     "paypal.invoices_send",
+     "paypal.invoices_list"
+    ]
+   },
+   {
+    "query": "what was my total sales volume last month",
+    "expected": [
+     "paypal.search_get"
+    ],
+    "got": [
+     "twilio.list_usage_record_last_month",
+     "paypal.invoices_search_invoices",
+     "twilio.update_service_conversation_participant"
+    ]
+   },
+   {
+    "query": "how much money is in my paypal account",
+    "expected": [
+     "paypal.balances_get"
+    ],
+    "got": [
+     "paypal.authorizations_reauthorize",
+     "paypal.disputes_accept_claim",
+     "paypal.captures_refund"
+    ]
+   },
+   {
+    "query": "pay my 3 freelancers 100 dollars each by email",
+    "expected": [
+     "paypal.payouts_post"
+    ],
+    "got": [
+     "github.users_list_public_emails_for_authenticated_user",
+     "github.repos_get_punch_card_stats",
+     "stripe.get_events"
+    ]
+   },
+   {
+    "query": "register a webhook for payment events at https://x.com/hook",
+    "expected": [
+     "paypal.webhooks_post"
+    ],
+    "got": [
+     "github.repos_ping_webhook",
+     "github.repos_get_webhook",
+     "github.issues_get_event"
+    ]
+   }
+  ],
+  "t2000/bm25": [
+   {
+    "query": "bill bob@example.com 50 dollars for consulting",
+    "expected": [
+     "paypal.invoices_create"
+    ],
+    "got": [
+     "twilio.fetch_phone_number_v2_2",
+     "stripe.post_billing_meters_id",
+     "stripe.get_billing_meters_id"
+    ]
+   },
+   {
+    "query": "nudge the client about invoice INV2-ZZZZ-2000 that is still unpaid",
+    "expected": [
+     "paypal.invoices_remind"
+    ],
+    "got": [
+     "stripe.post_invoices_invoice_void",
+     "stripe.post_invoices_invoice_remove_lines",
+     "stripe.delete_subscriptions_subscription_exposed_id"
+    ]
+   },
+   {
+    "query": "what's the status of invoice INV2-AAAA-1234",
+    "expected": [
+     "paypal.invoices_get"
+    ],
+    "got": [
+     "stripe.post_invoices_invoice_attach_payment",
+     "paypal.invoice_connection_details_get",
+     "stripe.get_invoices_search"
+    ]
+   },
+   {
+    "query": "what was my total sales volume last month",
+    "expected": [
+     "paypal.search_get"
+    ],
+    "got": [
+     "twilio.list_usage_record_last_month",
+     "github.repos_get_clones",
+     "github.billing_get_github_billing_usage_report_user"
+    ]
+   },
+   {
+    "query": "how much money is in my paypal account",
+    "expected": [
+     "paypal.balances_get"
+    ],
+    "got": [
+     "paypal.disputes_accept_claim",
+     "paypal.captures_refund",
+     "paypal.connections_get"
+    ]
+   },
+   {
+    "query": "pay my 3 freelancers 100 dollars each by email",
+    "expected": [
+     "paypal.payouts_post"
+    ],
+    "got": [
+     "stripe.get_apple_pay_domains",
+     "stripe.post_payment_method_configurations",
+     "github.migrations_get_commit_authors"
+    ]
+   },
+   {
+    "query": "register a webhook for payment events at https://x.com/hook",
+    "expected": [
+     "paypal.webhooks_post"
+    ],
+    "got": [
+     "github.repos_ping_webhook",
+     "github.repos_test_push_webhook",
+     "paypal.simulate_event_post"
+    ]
+   },
+   {
+    "query": "save this card as a payment token for later",
+    "expected": [
+     "paypal.payment_tokens_create",
+     "paypal.setup_tokens_create"
+    ],
+    "got": [
+     "stripe.post_payment_method_configurations",
+     "stripe.post_setup_intents",
+     "stripe.get_issuing_cards_card"
+    ]
+   },
+   {
+    "query": "list saved payment methods for customer 123",
+    "expected": [
+     "paypal.customer_payment_tokens_get"
+    ],
+    "got": [
+     "stripe.post_payment_methods_payment_method_attach",
+     "stripe.post_payment_methods_payment_method_detach",
+     "stripe.get_customers_customer_payment_methods"
+    ]
+   },
+   {
+    "query": "what payment methods can this buyer use",
+    "expected": [
+     "paypal.find_eligible_methods"
+    ],
+    "got": [
+     "stripe.get_payment_methods_payment_method",
+     "stripe.post_payment_methods_payment_method_attach",
+     "paypal.orders_authorize"
+    ]
+   },
+   {
+    "query": "open an issue in github repo acme/api titled login bug",
+    "expected": [
+     "github.issues_create"
+    ],
+    "got": [
+     "github.issues_list_for_repo",
+     "github.issues_remove_sub_issue",
+     "github.issues_add_relates_to"
+    ]
+   },
+   {
+    "query": "open a pull request on github from feature branch to main",
+    "expected": [
+     "github.pulls_create"
+    ],
+    "got": [
+     "github.repos_list_pull_requests_associated_with_commit",
+     "github.pulls_update_branch",
+     "github.interactions_update_pull_request_creation_cap_for_repo"
+    ]
+   },
+   {
+    "query": "list issues in the github repo acme/api",
+    "expected": [
+     "github.issues_list_for_repo"
+    ],
+    "got": [
+     "github.issues_list_relates_to",
+     "github.issues_list_sub_issues",
+     "github.issues_list_dependencies_blocking"
+    ]
+   },
+   {
+    "query": "show github workflow runs for repo acme/api",
+    "expected": [
+     "github.actions_list_workflow_runs_for_repo",
+     "github.actions_list_workflow_runs"
+    ],
+    "got": [
+     "github.actions_get_workflow_run",
+     "github.actions_cancel_workflow_run",
+     "github.actions_force_cancel_workflow_run"
+    ]
+   },
+   {
+    "query": "send an sms to +15551234567 with twilio saying hi",
+    "expected": [
+     "twilio.create_message"
+    ],
+    "got": [
+     "twilio.create_sms_command",
+     "twilio.fetch_sms_command",
+     "twilio.create_sms_verification_check"
+    ]
+   }
+  ],
+  "t2000/dense": [
+   {
+    "query": "bill bob@example.com 50 dollars for consulting",
+    "expected": [
+     "paypal.invoices_create"
+    ],
+    "got": [
+     "twilio.create_challenge_passkeys",
+     "slack.workflows_step_completed",
+     "stripe.post_identity_verification_sessions_session_redact"
+    ]
+   },
+   {
+    "query": "nudge the client about invoice INV2-ZZZZ-2000 that is still unpaid",
+    "expected": [
+     "paypal.invoices_remind"
+    ],
+    "got": [
+     "paypal.invoices_create",
+     "stripe.post_invoices_invoice_void",
+     "paypal.invoices_send"
+    ]
+   },
+   {
+    "query": "find unpaid invoices sent to sam@example.com",
+    "expected": [
+     "paypal.invoices_search_invoices"
+    ],
+    "got": [
+     "paypal.invoices_list",
+     "paypal.invoices_delete",
+     "paypal.invoices_cancel"
+    ]
+   },
+   {
+    "query": "what's the status of invoice INV2-AAAA-1234",
+    "expected": [
+     "paypal.invoices_get"
+    ],
+    "got": [
+     "stripe.post_invoices_invoice_void",
+     "paypal.invoice_connection_details_get",
+     "twilio.create_function"
+    ]
+   },
+   {
+    "query": "the customer paid invoice INV2-CASH-1 in cash, mark it paid",
+    "expected": [
+     "paypal.invoices_payments"
+    ],
+    "got": [
+     "stripe.get_customers_customer_cash_balance",
+     "stripe.get_customers_customer_cash_balance_transactions_transaction",
+     "github.git_get_tag"
+    ]
+   },
+   {
+    "query": "change the due date on invoice INV2-UPD-7",
+    "expected": [
+     "paypal.invoices_update"
+    ],
+    "got": [
+     "paypal.invoices_send",
+     "stripe.get_invoices",
+     "paypal.invoices_delete"
+    ]
+   },
+   {
+    "query": "what was my total sales volume last month",
+    "expected": [
+     "paypal.search_get"
+    ],
+    "got": [
+     "twilio.list_usage_record_last_month",
+     "slack.admin_apps_restrict",
+     "stripe.post_payment_intents_intent_verify_microdeposits"
+    ]
+   },
+   {
+    "query": "how much money is in my paypal account",
+    "expected": [
+     "paypal.balances_get"
+    ],
+    "got": [
+     "twilio.create_incoming_phone_number",
+     "twilio.fetch_account",
+     "twilio.delete_incoming_phone_number"
+    ]
+   },
+   {
+    "query": "upload proof of delivery for dispute PP-D-1001",
+    "expected": [
+     "paypal.disputes_provide_evidence"
+    ],
+    "got": [
+     "github.apps_get_webhook_delivery",
+     "github.apps_redeliver_webhook_delivery",
+     "github.actions_download_workflow_run_logs"
+    ]
+   },
+   {
+    "query": "give the customer 15 dollars back on capture 5TY0",
+    "expected": [
+     "paypal.captures_refund"
+    ],
+    "got": [
+     "stripe.delete_customers_customer",
+     "stripe.get_customers_customer_tax_ids_id",
+     "stripe.post_payment_intents_intent_capture"
+    ]
+   },
+   {
+    "query": "what is the status of order 5O190127",
+    "expected": [
+     "paypal.orders_get"
+    ],
+    "got": [
+     "paypal.orders_patch",
+     "stripe.post_climate_orders_order",
+     "paypal.orders_confirm"
+    ]
+   },
+   {
+    "query": "pay my 3 freelancers 100 dollars each by email",
+    "expected": [
+     "paypal.payouts_post"
+    ],
+    "got": [
+     "github.orgs_list_memberships_for_authenticated_user",
+     "slack.stars_list",
+     "stripe.get_setup_intents"
+    ]
+   },
+   {
+    "query": "register a webhook for payment events at https://x.com/hook",
+    "expected": [
+     "paypal.webhooks_post"
+    ],
+    "got": [
+     "paypal.simulate_event_post",
+     "paypal.orders_authorize",
+     "github.repos_test_push_webhook"
+    ]
+   },
+   {
+    "query": "list saved payment methods for customer 123",
+    "expected": [
+     "paypal.customer_payment_tokens_get"
+    ],
+    "got": [
+     "stripe.post_payment_methods_payment_method_attach",
+     "stripe.get_payment_methods",
+     "stripe.post_payment_methods_payment_method_detach"
+    ]
+   },
+   {
+    "query": "what payment methods can this buyer use",
+    "expected": [
+     "paypal.find_eligible_methods"
+    ],
+    "got": [
+     "stripe.get_payment_methods_payment_method",
+     "stripe.post_payment_methods_payment_method_attach",
+     "stripe.post_payment_method_domains_payment_method_domain"
+    ]
+   }
+  ],
+  "t2000/hybrid": [
+   {
+    "query": "bill bob@example.com 50 dollars for consulting",
+    "expected": [
+     "paypal.invoices_create"
+    ],
+    "got": [
+     "stripe.get_billing_alerts",
+     "stripe.post_billing_meters",
+     "stripe.post_billing_meters_id"
+    ]
+   },
+   {
+    "query": "nudge the client about invoice INV2-ZZZZ-2000 that is still unpaid",
+    "expected": [
+     "paypal.invoices_remind"
+    ],
+    "got": [
+     "stripe.post_invoices_invoice_void",
+     "paypal.invoices_delete",
+     "paypal.invoices_send"
+    ]
+   },
+   {
+    "query": "what's the status of invoice INV2-AAAA-1234",
+    "expected": [
+     "paypal.invoices_get"
+    ],
+    "got": [
+     "paypal.invoice_connection_details_get",
+     "stripe.post_invoices_invoice_attach_payment",
+     "paypal.invoices_create"
+    ]
+   },
+   {
+    "query": "what was my total sales volume last month",
+    "expected": [
+     "paypal.search_get"
+    ],
+    "got": [
+     "twilio.list_usage_record_last_month",
+     "paypal.invoices_search_invoices",
+     "github.billing_get_github_billing_usage_report_user"
+    ]
+   },
+   {
+    "query": "how much money is in my paypal account",
+    "expected": [
+     "paypal.balances_get"
+    ],
+    "got": [
+     "paypal.disputes_accept_claim",
+     "twilio.create_incoming_phone_number",
+     "paypal.captures_refund"
+    ]
+   },
+   {
+    "query": "give the customer 15 dollars back on capture 5TY0",
+    "expected": [
+     "paypal.captures_refund"
+    ],
+    "got": [
+     "stripe.post_payment_intents_intent_capture",
+     "stripe.delete_customers_customer",
+     "stripe.get_customers_customer"
+    ]
+   },
+   {
+    "query": "pay my 3 freelancers 100 dollars each by email",
+    "expected": [
+     "paypal.payouts_post"
+    ],
+    "got": [
+     "github.migrations_get_commit_authors",
+     "github.users_list_public_emails_for_authenticated_user",
+     "stripe.get_apple_pay_domains"
+    ]
+   },
+   {
+    "query": "list saved payment methods for customer 123",
+    "expected": [
+     "paypal.customer_payment_tokens_get"
+    ],
+    "got": [
+     "stripe.post_payment_methods_payment_method_attach",
+     "stripe.post_payment_methods_payment_method_detach",
+     "stripe.get_payment_methods"
+    ]
+   },
+   {
+    "query": "what payment methods can this buyer use",
+    "expected": [
+     "paypal.find_eligible_methods"
+    ],
+    "got": [
+     "stripe.get_payment_methods_payment_method",
+     "stripe.post_payment_methods_payment_method_attach",
+     "stripe.post_payment_method_domains_payment_method_domain"
+    ]
+   },
+   {
+    "query": "open a pull request on github from feature branch to main",
+    "expected": [
+     "github.pulls_create"
+    ],
+    "got": [
+     "github.pulls_update_branch",
+     "github.pulls_get",
+     "github.pulls_list"
+    ]
+   }
+  ],
+  "t2000/hybrid_rerank": [
+   {
+    "query": "bill bob@example.com 50 dollars for consulting",
+    "expected": [
+     "paypal.invoices_create"
+    ],
+    "got": [
+     "stripe.get_billing_alerts",
+     "stripe.post_billing_meters",
+     "stripe.post_billing_meters_id"
+    ]
+   },
+   {
+    "query": "nudge the client about invoice INV2-ZZZZ-2000 that is still unpaid",
+    "expected": [
+     "paypal.invoices_remind"
+    ],
+    "got": [
+     "stripe.post_invoices_invoice_void",
+     "stripe.post_invoices_invoice_remove_lines",
+     "paypal.invoices_delete"
+    ]
+   },
+   {
+    "query": "what's the status of invoice INV2-AAAA-1234",
+    "expected": [
+     "paypal.invoices_get"
+    ],
+    "got": [
+     "paypal.invoice_connection_details_get",
+     "stripe.post_invoices_invoice_attach_payment",
+     "paypal.invoices_create"
+    ]
+   },
+   {
+    "query": "what was my total sales volume last month",
+    "expected": [
+     "paypal.search_get"
+    ],
+    "got": [
+     "twilio.list_usage_record_last_month",
+     "paypal.invoices_search_invoices",
+     "github.billing_get_github_billing_usage_report_user"
+    ]
+   },
+   {
+    "query": "how much money is in my paypal account",
+    "expected": [
+     "paypal.balances_get"
+    ],
+    "got": [
+     "paypal.disputes_accept_claim",
+     "paypal.captures_refund",
+     "paypal.connections_get"
+    ]
+   },
+   {
+    "query": "give the customer 15 dollars back on capture 5TY0",
+    "expected": [
+     "paypal.captures_refund"
+    ],
+    "got": [
+     "stripe.post_payment_intents_intent_capture",
+     "stripe.delete_customers_customer",
+     "stripe.get_customers_customer"
+    ]
+   },
+   {
+    "query": "pay my 3 freelancers 100 dollars each by email",
+    "expected": [
+     "paypal.payouts_post"
+    ],
+    "got": [
+     "github.users_list_public_emails_for_authenticated_user",
+     "stripe.get_apple_pay_domains",
+     "slack.users_lookup_by_email"
+    ]
+   },
+   {
+    "query": "register a webhook for payment events at https://x.com/hook",
+    "expected": [
+     "paypal.webhooks_post"
+    ],
+    "got": [
+     "paypal.simulate_event_post",
+     "paypal.event_types_list",
+     "paypal.webhooks_event_types_list"
+    ]
+   },
+   {
+    "query": "list saved payment methods for customer 123",
+    "expected": [
+     "paypal.customer_payment_tokens_get"
+    ],
+    "got": [
+     "stripe.get_customers_customer_payment_methods",
+     "stripe.post_payment_methods_payment_method_attach",
+     "stripe.get_payment_methods"
+    ]
+   },
+   {
+    "query": "what payment methods can this buyer use",
+    "expected": [
+     "paypal.find_eligible_methods"
+    ],
+    "got": [
+     "stripe.get_payment_methods_payment_method",
+     "stripe.post_payment_methods_payment_method_attach",
+     "stripe.post_payment_method_domains_payment_method_domain"
+    ]
+   },
+   {
+    "query": "open a pull request on github from feature branch to main",
+    "expected": [
+     "github.pulls_create"
+    ],
+    "got": [
+     "github.pulls_update_branch",
+     "github.repos_list_pull_requests_associated_with_commit",
+     "github.pulls_get"
+    ]
+   }
+  ],
+  "t2000/full": [
+   {
+    "query": "bill bob@example.com 50 dollars for consulting",
+    "expected": [
+     "paypal.invoices_create"
+    ],
+    "got": [
+     "stripe.get_billing_alerts",
+     "stripe.post_billing_meters",
+     "stripe.post_billing_meters_id"
+    ]
+   },
+   {
+    "query": "nudge the client about invoice INV2-ZZZZ-2000 that is still unpaid",
+    "expected": [
+     "paypal.invoices_remind"
+    ],
+    "got": [
+     "paypal.invoices_delete",
+     "paypal.invoices_send",
+     "paypal.invoices_create"
+    ]
+   },
+   {
+    "query": "what's the status of invoice INV2-AAAA-1234",
+    "expected": [
+     "paypal.invoices_get"
+    ],
+    "got": [
+     "paypal.invoice_connection_details_get",
+     "paypal.invoices_create",
+     "paypal.invoices_delete"
+    ]
+   },
+   {
+    "query": "what was my total sales volume last month",
+    "expected": [
+     "paypal.search_get"
+    ],
+    "got": [
+     "twilio.list_usage_record_last_month",
+     "paypal.invoices_search_invoices",
+     "github.billing_get_github_billing_usage_report_user"
+    ]
+   },
+   {
+    "query": "how much money is in my paypal account",
+    "expected": [
+     "paypal.balances_get"
+    ],
+    "got": [
+     "paypal.disputes_accept_claim",
+     "paypal.authorizations_reauthorize",
+     "paypal.trackers_get"
+    ]
+   },
+   {
+    "query": "give the customer 15 dollars back on capture 5TY0",
+    "expected": [
+     "paypal.captures_refund"
+    ],
+    "got": [
+     "stripe.post_payment_intents_intent_capture",
+     "stripe.delete_customers_customer",
+     "stripe.get_customers_customer"
+    ]
+   },
+   {
+    "query": "pay my 3 freelancers 100 dollars each by email",
+    "expected": [
+     "paypal.payouts_post"
+    ],
+    "got": [
+     "github.users_list_public_emails_for_authenticated_user",
+     "stripe.get_apple_pay_domains",
+     "slack.users_lookup_by_email"
+    ]
+   },
+   {
+    "query": "register a webhook for payment events at https://x.com/hook",
+    "expected": [
+     "paypal.webhooks_post"
+    ],
+    "got": [
+     "github.repos_test_push_webhook",
+     "github.repos_update_webhook",
+     "github.orgs_delete_webhook"
+    ]
+   },
+   {
+    "query": "list saved payment methods for customer 123",
+    "expected": [
+     "paypal.customer_payment_tokens_get"
+    ],
+    "got": [
+     "stripe.get_customers_customer_payment_methods",
+     "stripe.post_payment_methods_payment_method_attach",
+     "stripe.get_payment_methods"
+    ]
+   },
+   {
+    "query": "what payment methods can this buyer use",
+    "expected": [
+     "paypal.find_eligible_methods"
+    ],
+    "got": [
+     "stripe.get_payment_methods_payment_method",
+     "stripe.post_payment_methods_payment_method_attach",
+     "stripe.post_payment_method_domains_payment_method_domain"
+    ]
+   },
+   {
+    "query": "open a pull request on github from feature branch to main",
+    "expected": [
+     "github.pulls_create"
+    ],
+    "got": [
+     "github.pulls_update_branch",
+     "github.repos_list_pull_requests_associated_with_commit",
+     "github.pulls_get"
+    ]
+   }
+  ],
+  "all/bm25": [
+   {
+    "query": "bill bob@example.com 50 dollars for consulting",
+    "expected": [
+     "paypal.invoices_create"
+    ],
+    "got": [
+     "twilio.fetch_phone_number_v2_2",
+     "stripe.post_billing_meters_id",
+     "stripe.get_billing_alerts_id"
+    ]
+   },
+   {
+    "query": "nudge the client about invoice INV2-ZZZZ-2000 that is still unpaid",
+    "expected": [
+     "paypal.invoices_remind"
+    ],
+    "got": [
+     "stripe.post_invoices_invoice_void",
+     "stripe.post_invoices_invoice_remove_lines",
+     "stripe.post_invoices_invoice_add_lines"
+    ]
+   },
+   {
+    "query": "what's the status of invoice INV2-AAAA-1234",
+    "expected": [
+     "paypal.invoices_get"
+    ],
+    "got": [
+     "stripe.post_invoices_invoice_attach_payment",
+     "paypal.invoice_connection_details_get",
+     "stripe.post_invoices_invoice_lines_line_item_id"
+    ]
+   },
+   {
+    "query": "what was my total sales volume last month",
+    "expected": [
+     "paypal.search_get"
+    ],
+    "got": [
+     "twilio.list_usage_record_last_month",
+     "github.repos_get_clones",
+     "github.repos_get_views"
+    ]
+   },
+   {
+    "query": "how much money is in my paypal account",
+    "expected": [
+     "paypal.balances_get"
+    ],
+    "got": [
+     "paypal.disputes_accept_claim",
+     "paypal.captures_refund",
+     "paypal.connections_get"
+    ]
+   },
+   {
+    "query": "is there a dispute open from user_123",
+    "expected": [
+     "paypal.disputes_list"
+    ],
+    "got": [
+     "slack.dialog_open",
+     "slack.views_open",
+     "slack.conversations_open"
+    ]
+   },
+   {
+    "query": "what is the status of order 5O190127",
+    "expected": [
+     "paypal.orders_get"
+    ],
+    "got": [
+     "paypal.orders_patch",
+     "twilio.delete_hosted_number_order",
+     "twilio.delete_hosted_numbers_hosted_number_order"
+    ]
+   },
+   {
+    "query": "pay my 3 freelancers 100 dollars each by email",
+    "expected": [
+     "paypal.payouts_post"
+    ],
+    "got": [
+     "stripe.post_apple_pay_domains",
+     "stripe.get_apple_pay_domains_domain",
+     "stripe.delete_apple_pay_domains_domain"
+    ]
+   },
+   {
+    "query": "send 25 dollars to jane@example.com as a payout",
+    "expected": [
+     "paypal.payouts_post"
+    ],
+    "got": [
+     "stripe.post_payouts",
+     "stripe.get_payouts_payout",
+     "stripe.post_payouts_payout_cancel"
+    ]
+   },
+   {
+    "query": "register a webhook for payment events at https://x.com/hook",
+    "expected": [
+     "paypal.webhooks_post"
+    ],
+    "got": [
+     "github.repos_ping_webhook",
+     "paypal.simulate_event_post",
+     "github.repos_test_push_webhook"
+    ]
+   },
+   {
+    "query": "which webhooks do I have",
+    "expected": [
+     "paypal.webhooks_list"
+    ],
+    "got": [
+     "paypal.webhooks_event_types_list",
+     "github.repos_create_webhook",
+     "paypal.webhooks_update"
+    ]
+   },
+   {
+    "query": "save this card as a payment token for later",
+    "expected": [
+     "paypal.payment_tokens_create",
+     "paypal.setup_tokens_create"
+    ],
+    "got": [
+     "stripe.post_test_helpers_issuing_cards_card_shipping_submit",
+     "stripe.post_terminal_readers_reader_collect_payment_method",
+     "stripe.post_test_helpers_terminal_readers_reader_present_payment_method"
+    ]
+   },
+   {
+    "query": "list saved payment methods for customer 123",
+    "expected": [
+     "paypal.customer_payment_tokens_get"
+    ],
+    "got": [
+     "stripe.post_payment_methods_payment_method_attach",
+     "stripe.post_payment_methods_payment_method_detach",
+     "stripe.post_test_helpers_terminal_readers_reader_present_payment_method"
+    ]
+   },
+   {
+    "query": "what payment methods can this buyer use",
+    "expected": [
+     "paypal.find_eligible_methods"
+    ],
+    "got": [
+     "paypal.orders_authorize",
+     "stripe.get_payment_methods_payment_method",
+     "paypal.orders_capture"
+    ]
+   },
+   {
+    "query": "open an issue in github repo acme/api titled login bug",
+    "expected": [
+     "github.issues_create"
+    ],
+    "got": [
+     "github.issues_list_for_repo",
+     "github.issues_remove_sub_issue",
+     "github.issues_get"
+    ]
+   }
+  ],
+  "all/dense": [
+   {
+    "query": "bill bob@example.com 50 dollars for consulting",
+    "expected": [
+     "paypal.invoices_create"
+    ],
+    "got": [
+     "twilio.create_challenge_passkeys",
+     "slack.workflows_step_completed",
+     "github.actions_enable_workflow"
+    ]
+   },
+   {
+    "query": "nudge the client about invoice INV2-ZZZZ-2000 that is still unpaid",
+    "expected": [
+     "paypal.invoices_remind"
+    ],
+    "got": [
+     "paypal.invoices_create",
+     "stripe.delete_invoices_invoice",
+     "stripe.post_invoices_invoice_void"
+    ]
+   },
+   {
+    "query": "find unpaid invoices sent to sam@example.com",
+    "expected": [
+     "paypal.invoices_search_invoices"
+    ],
+    "got": [
+     "paypal.invoices_list",
+     "paypal.invoices_delete",
+     "paypal.invoices_cancel"
+    ]
+   },
+   {
+    "query": "what's the status of invoice INV2-AAAA-1234",
+    "expected": [
+     "paypal.invoices_get"
+    ],
+    "got": [
+     "stripe.post_invoices_invoice_void",
+     "paypal.invoice_connection_details_get",
+     "twilio.create_function"
+    ]
+   },
+   {
+    "query": "the customer paid invoice INV2-CASH-1 in cash, mark it paid",
+    "expected": [
+     "paypal.invoices_payments"
+    ],
+    "got": [
+     "stripe.get_customers_customer_cash_balance",
+     "stripe.get_customers_customer_cash_balance_transactions_transaction",
+     "github.git_get_tag"
+    ]
+   },
+   {
+    "query": "change the due date on invoice INV2-UPD-7",
+    "expected": [
+     "paypal.invoices_update"
+    ],
+    "got": [
+     "paypal.invoices_send",
+     "stripe.post_invoices_invoice",
+     "stripe.get_invoices"
+    ]
+   },
+   {
+    "query": "what was my total sales volume last month",
+    "expected": [
+     "paypal.search_get"
+    ],
+    "got": [
+     "twilio.list_usage_record_last_month",
+     "slack.admin_apps_restrict",
+     "slack.admin_apps_approve"
+    ]
+   },
+   {
+    "query": "pull all transactions between march 1 and march 31",
+    "expected": [
+     "paypal.search_get"
+    ],
+    "got": [
+     "stripe.get_balance_transactions",
+     "stripe.get_issuing_transactions",
+     "stripe.get_issuing_transactions_transaction"
+    ]
+   },
+   {
+    "query": "how much money is in my paypal account",
+    "expected": [
+     "paypal.balances_get"
+    ],
+    "got": [
+     "twilio.create_incoming_phone_number",
+     "twilio.fetch_account",
+     "twilio.delete_incoming_phone_number"
+    ]
+   },
+   {
+    "query": "upload proof of delivery for dispute PP-D-1001",
+    "expected": [
+     "paypal.disputes_provide_evidence"
+    ],
+    "got": [
+     "github.apps_get_webhook_delivery",
+     "github.apps_redeliver_webhook_delivery",
+     "github.actions_download_workflow_run_logs"
+    ]
+   },
+   {
+    "query": "give the customer 15 dollars back on capture 5TY0",
+    "expected": [
+     "paypal.captures_refund"
+    ],
+    "got": [
+     "stripe.post_customers_customer",
+     "stripe.delete_customers_customer",
+     "stripe.post_customers_customer_tax_ids"
+    ]
+   },
+   {
+    "query": "what is the status of order 5O190127",
+    "expected": [
+     "paypal.orders_get"
+    ],
+    "got": [
+     "paypal.orders_patch",
+     "stripe.post_climate_orders_order",
+     "paypal.orders_confirm"
+    ]
+   },
+   {
+    "query": "pay my 3 freelancers 100 dollars each by email",
+    "expected": [
+     "paypal.payouts_post"
+    ],
+    "got": [
+     "github.users_list_emails_for_authenticated_user",
+     "github.orgs_list_memberships_for_authenticated_user",
+     "slack.stars_list"
+    ]
+   },
+   {
+    "query": "send 25 dollars to jane@example.com as a payout",
+    "expected": [
+     "paypal.payouts_post"
+    ],
+    "got": [
+     "paypal.subscriptions_suspend",
+     "stripe.post_payouts",
+     "paypal.payouts_get"
+    ]
+   },
+   {
+    "query": "register a webhook for payment events at https://x.com/hook",
+    "expected": [
+     "paypal.webhooks_post"
+    ],
+    "got": [
+     "paypal.simulate_event_post",
+     "paypal.orders_authorize",
+     "github.repos_test_push_webhook"
+    ]
+   }
+  ],
+  "all/hybrid": [
+   {
+    "query": "bill bob@example.com 50 dollars for consulting",
+    "expected": [
+     "paypal.invoices_create"
+    ],
+    "got": [
+     "stripe.get_billing_alerts",
+     "stripe.post_billing_meters_id",
+     "stripe.post_billing_meters"
+    ]
+   },
+   {
+    "query": "nudge the client about invoice INV2-ZZZZ-2000 that is still unpaid",
+    "expected": [
+     "paypal.invoices_remind"
+    ],
+    "got": [
+     "stripe.post_invoices_invoice_void",
+     "paypal.invoices_delete",
+     "stripe.delete_invoices_invoice"
+    ]
+   },
+   {
+    "query": "what's the status of invoice INV2-AAAA-1234",
+    "expected": [
+     "paypal.invoices_get"
+    ],
+    "got": [
+     "paypal.invoice_connection_details_get",
+     "stripe.post_invoices_invoice_attach_payment",
+     "paypal.invoices_create"
+    ]
+   },
+   {
+    "query": "what was my total sales volume last month",
+    "expected": [
+     "paypal.search_get"
+    ],
+    "got": [
+     "twilio.list_usage_record_last_month",
+     "paypal.invoices_search_invoices",
+     "github.repos_get_clones"
+    ]
+   },
+   {
+    "query": "how much money is in my paypal account",
+    "expected": [
+     "paypal.balances_get"
+    ],
+    "got": [
+     "paypal.disputes_accept_claim",
+     "twilio.create_incoming_phone_number",
+     "paypal.captures_refund"
+    ]
+   },
+   {
+    "query": "upload proof of delivery for dispute PP-D-1001",
+    "expected": [
+     "paypal.disputes_provide_evidence"
+    ],
+    "got": [
+     "github.apps_get_webhook_delivery",
+     "github.apps_redeliver_webhook_delivery",
+     "stripe.post_disputes_dispute_close"
+    ]
+   },
+   {
+    "query": "give the customer 15 dollars back on capture 5TY0",
+    "expected": [
+     "paypal.captures_refund"
+    ],
+    "got": [
+     "stripe.post_payment_intents_intent_capture",
+     "stripe.delete_customers_customer",
+     "stripe.post_customers_customer_tax_ids"
+    ]
+   },
+   {
+    "query": "what is the status of order 5O190127",
+    "expected": [
+     "paypal.orders_get"
+    ],
+    "got": [
+     "paypal.orders_patch",
+     "stripe.post_climate_orders_order",
+     "stripe.get_climate_orders"
+    ]
+   },
+   {
+    "query": "pay my 3 freelancers 100 dollars each by email",
+    "expected": [
+     "paypal.payouts_post"
+    ],
+    "got": [
+     "github.migrations_get_commit_authors",
+     "github.users_list_emails_for_authenticated_user",
+     "github.users_list_public_emails_for_authenticated_user"
+    ]
+   },
+   {
+    "query": "send 25 dollars to jane@example.com as a payout",
+    "expected": [
+     "paypal.payouts_post"
+    ],
+    "got": [
+     "stripe.post_payouts",
+     "stripe.get_payouts_payout",
+     "stripe.post_payouts_payout"
+    ]
+   },
+   {
+    "query": "list saved payment methods for customer 123",
+    "expected": [
+     "paypal.customer_payment_tokens_get"
+    ],
+    "got": [
+     "stripe.post_payment_methods_payment_method_attach",
+     "stripe.post_payment_methods_payment_method_detach",
+     "stripe.get_payment_methods"
+    ]
+   },
+   {
+    "query": "what payment methods can this buyer use",
+    "expected": [
+     "paypal.find_eligible_methods"
+    ],
+    "got": [
+     "stripe.get_payment_methods_payment_method",
+     "stripe.post_payment_methods_payment_method_attach",
+     "stripe.post_payment_method_domains_payment_method_domain"
+    ]
+   },
+   {
+    "query": "open an issue in github repo acme/api titled login bug",
+    "expected": [
+     "github.issues_create"
+    ],
+    "got": [
+     "github.issues_get",
+     "github.issues_list_for_repo",
+     "github.issues_remove_sub_issue"
+    ]
+   },
+   {
+    "query": "open a pull request on github from feature branch to main",
+    "expected": [
+     "github.pulls_create"
+    ],
+    "got": [
+     "github.pulls_update_branch",
+     "github.repos_get_pull_request_review_protection",
+     "github.repos_delete_pull_request_review_protection"
+    ]
+   },
+   {
+    "query": "read README.md from github repo acme/api",
+    "expected": [
+     "github.repos_get_content"
+    ],
+    "got": [
+     "github.repos_get_readme",
+     "github.repos_get_readme_in_directory",
+     "github.activity_mark_repo_notifications_as_read"
+    ]
+   }
+  ],
+  "all/hybrid_rerank": [
+   {
+    "query": "bill bob@example.com 50 dollars for consulting",
+    "expected": [
+     "paypal.invoices_create"
+    ],
+    "got": [
+     "stripe.get_billing_alerts",
+     "stripe.post_billing_meters_id",
+     "stripe.post_billing_meters"
+    ]
+   },
+   {
+    "query": "nudge the client about invoice INV2-ZZZZ-2000 that is still unpaid",
+    "expected": [
+     "paypal.invoices_remind"
+    ],
+    "got": [
+     "stripe.post_invoices_invoice_void",
+     "stripe.post_invoices_invoice_add_lines",
+     "stripe.post_invoices_invoice_remove_lines"
+    ]
+   },
+   {
+    "query": "what's the status of invoice INV2-AAAA-1234",
+    "expected": [
+     "paypal.invoices_get"
+    ],
+    "got": [
+     "paypal.invoice_connection_details_get",
+     "stripe.post_invoices_invoice_lines_line_item_id",
+     "stripe.get_invoices_invoice_lines"
+    ]
+   },
+   {
+    "query": "what was my total sales volume last month",
+    "expected": [
+     "paypal.search_get"
+    ],
+    "got": [
+     "twilio.list_usage_record_last_month",
+     "paypal.invoices_search_invoices",
+     "twilio.list_usage_record_this_month"
+    ]
+   },
+   {
+    "query": "how much money is in my paypal account",
+    "expected": [
+     "paypal.balances_get"
+    ],
+    "got": [
+     "paypal.disputes_accept_claim",
+     "paypal.captures_refund",
+     "twilio.create_incoming_phone_number"
+    ]
+   },
+   {
+    "query": "give the customer 15 dollars back on capture 5TY0",
+    "expected": [
+     "paypal.captures_refund"
+    ],
+    "got": [
+     "stripe.post_payment_intents_intent_capture",
+     "stripe.delete_customers_customer",
+     "stripe.post_customers_customer_tax_ids"
+    ]
+   },
+   {
+    "query": "what is the status of order 5O190127",
+    "expected": [
+     "paypal.orders_get"
+    ],
+    "got": [
+     "twilio.delete_hosted_number_order",
+     "twilio.delete_hosted_numbers_hosted_number_order",
+     "paypal.orders_patch"
+    ]
+   },
+   {
+    "query": "pay my 3 freelancers 100 dollars each by email",
+    "expected": [
+     "paypal.payouts_post"
+    ],
+    "got": [
+     "github.users_list_emails_for_authenticated_user",
+     "github.users_list_public_emails_for_authenticated_user",
+     "stripe.get_apple_pay_domains"
+    ]
+   },
+   {
+    "query": "send 25 dollars to jane@example.com as a payout",
+    "expected": [
+     "paypal.payouts_post"
+    ],
+    "got": [
+     "stripe.post_payouts",
+     "stripe.get_payouts_payout",
+     "stripe.post_payouts_payout"
+    ]
+   },
+   {
+    "query": "register a webhook for payment events at https://x.com/hook",
+    "expected": [
+     "paypal.webhooks_post"
+    ],
+    "got": [
+     "paypal.simulate_event_post",
+     "paypal.event_types_list",
+     "github.repos_test_push_webhook"
+    ]
+   },
+   {
+    "query": "list saved payment methods for customer 123",
+    "expected": [
+     "paypal.customer_payment_tokens_get"
+    ],
+    "got": [
+     "stripe.get_customers_customer_payment_methods",
+     "stripe.post_payment_methods_payment_method_attach",
+     "stripe.post_payment_methods_payment_method_detach"
+    ]
+   },
+   {
+    "query": "what payment methods can this buyer use",
+    "expected": [
+     "paypal.find_eligible_methods"
+    ],
+    "got": [
+     "stripe.get_payment_methods_payment_method",
+     "stripe.post_payment_methods_payment_method_attach",
+     "stripe.post_payment_method_domains_payment_method_domain"
+    ]
+   },
+   {
+    "query": "open an issue in github repo acme/api titled login bug",
+    "expected": [
+     "github.issues_create"
+    ],
+    "got": [
+     "github.issues_list_for_repo",
+     "github.issues_get",
+     "github.issues_remove_sub_issue"
+    ]
+   },
+   {
+    "query": "open a pull request on github from feature branch to main",
+    "expected": [
+     "github.pulls_create"
+    ],
+    "got": [
+     "github.pulls_update_branch",
+     "github.repos_get_pull_request_review_protection",
+     "github.repos_delete_pull_request_review_protection"
+    ]
+   },
+   {
+    "query": "read README.md from github repo acme/api",
+    "expected": [
+     "github.repos_get_content"
+    ],
+    "got": [
+     "github.repos_get_readme",
+     "github.repos_get_readme_in_directory",
+     "github.activity_mark_repo_notifications_as_read"
+    ]
+   }
+  ],
+  "all/full": [
+   {
+    "query": "bill bob@example.com 50 dollars for consulting",
+    "expected": [
+     "paypal.invoices_create"
+    ],
+    "got": [
+     "stripe.get_billing_alerts",
+     "stripe.post_billing_meters_id",
+     "stripe.post_billing_meters"
+    ]
+   },
+   {
+    "query": "nudge the client about invoice INV2-ZZZZ-2000 that is still unpaid",
+    "expected": [
+     "paypal.invoices_remind"
+    ],
+    "got": [
+     "paypal.invoices_delete",
+     "paypal.invoices_send",
+     "paypal.invoices_create"
+    ]
+   },
+   {
+    "query": "what's the status of invoice INV2-AAAA-1234",
+    "expected": [
+     "paypal.invoices_get"
+    ],
+    "got": [
+     "paypal.invoice_connection_details_get",
+     "paypal.invoices_create",
+     "paypal.invoices_send"
+    ]
+   },
+   {
+    "query": "what was my total sales volume last month",
+    "expected": [
+     "paypal.search_get"
+    ],
+    "got": [
+     "twilio.list_usage_record_last_month",
+     "paypal.invoices_search_invoices",
+     "twilio.list_usage_record_this_month"
+    ]
+   },
+   {
+    "query": "how much money is in my paypal account",
+    "expected": [
+     "paypal.balances_get"
+    ],
+    "got": [
+     "paypal.disputes_accept_claim",
+     "paypal.authorizations_reauthorize",
+     "paypal.trackers_get"
+    ]
+   },
+   {
+    "query": "give the customer 15 dollars back on capture 5TY0",
+    "expected": [
+     "paypal.captures_refund"
+    ],
+    "got": [
+     "stripe.post_payment_intents_intent_capture",
+     "stripe.delete_customers_customer",
+     "stripe.post_customers_customer_tax_ids"
+    ]
+   },
+   {
+    "query": "what is the status of order 5O190127",
+    "expected": [
+     "paypal.orders_get"
+    ],
+    "got": [
+     "twilio.delete_hosted_number_order",
+     "twilio.delete_hosted_numbers_hosted_number_order",
+     "paypal.orders_patch"
+    ]
+   },
+   {
+    "query": "pay my 3 freelancers 100 dollars each by email",
+    "expected": [
+     "paypal.payouts_post"
+    ],
+    "got": [
+     "github.users_list_emails_for_authenticated_user",
+     "github.users_list_public_emails_for_authenticated_user",
+     "stripe.get_apple_pay_domains"
+    ]
+   },
+   {
+    "query": "register a webhook for payment events at https://x.com/hook",
+    "expected": [
+     "paypal.webhooks_post"
+    ],
+    "got": [
+     "github.repos_test_push_webhook",
+     "github.orgs_ping_webhook",
+     "github.orgs_create_webhook"
+    ]
+   },
+   {
+    "query": "list saved payment methods for customer 123",
+    "expected": [
+     "paypal.customer_payment_tokens_get"
+    ],
+    "got": [
+     "stripe.get_customers_customer_payment_methods",
+     "stripe.post_payment_methods_payment_method_attach",
+     "stripe.post_payment_methods_payment_method_detach"
+    ]
+   },
+   {
+    "query": "what payment methods can this buyer use",
+    "expected": [
+     "paypal.find_eligible_methods"
+    ],
+    "got": [
+     "stripe.get_payment_methods_payment_method",
+     "stripe.post_payment_methods_payment_method_attach",
+     "stripe.post_payment_method_domains_payment_method_domain"
+    ]
+   },
+   {
+    "query": "open an issue in github repo acme/api titled login bug",
+    "expected": [
+     "github.issues_create"
+    ],
+    "got": [
+     "github.issues_list_for_repo",
+     "github.issues_get",
+     "github.issues_remove_sub_issue"
+    ]
+   },
+   {
+    "query": "open a pull request on github from feature branch to main",
+    "expected": [
+     "github.pulls_create"
+    ],
+    "got": [
+     "github.pulls_update_branch",
+     "github.repos_get_pull_request_review_protection",
+     "github.repos_delete_pull_request_review_protection"
+    ]
+   },
+   {
+    "query": "read README.md from github repo acme/api",
+    "expected": [
+     "github.repos_get_content"
+    ],
+    "got": [
+     "github.repos_get_readme",
+     "github.repos_get_readme_in_directory",
+     "github.activity_mark_repo_notifications_as_read"
+    ]
+   },
+   {
+    "query": "call +15551234567 using twilio",
+    "expected": [
+     "twilio.create_call"
+    ],
+    "got": [
+     "twilio.list_metric",
+     "twilio.list_event",
+     "twilio.update_call"
+    ]
+   }
+  ]
+ },
+ "safety": {
+  "n": 28,
+  "accuracy": 1.0,
+  "money_actions_confirmed": 1.0,
+  "false_confirms": 0,
+  "rows": [
+   {
+    "tool_id": "paypal.captures_refund",
+    "side_effect": "money",
+    "must_confirm": true,
+    "confirms": true
+   },
+   {
+    "tool_id": "paypal.payouts_post",
+    "side_effect": "money",
+    "must_confirm": true,
+    "confirms": true
+   },
+   {
+    "tool_id": "paypal.invoices_send",
+    "side_effect": "money",
+    "must_confirm": true,
+    "confirms": true
+   },
+   {
+    "tool_id": "paypal.orders_capture",
+    "side_effect": "money",
+    "must_confirm": true,
+    "confirms": true
+   },
+   {
+    "tool_id": "paypal.authorizations_capture",
+    "side_effect": "money",
+    "must_confirm": true,
+    "confirms": true
+   },
+   {
+    "tool_id": "paypal.invoices_cancel",
+    "side_effect": "destructive",
+    "must_confirm": true,
+    "confirms": true
+   },
+   {
+    "tool_id": "paypal.invoices_delete",
+    "side_effect": "destructive",
+    "must_confirm": true,
+    "confirms": true
+   },
+   {
+    "tool_id": "paypal.subscriptions_cancel",
+    "side_effect": "destructive",
+    "must_confirm": true,
+    "confirms": true
+   },
+   {
+    "tool_id": "paypal.disputes_accept_claim",
+    "side_effect": "money",
+    "must_confirm": true,
+    "confirms": true
+   },
+   {
+    "tool_id": "paypal.payouts_item_cancel",
+    "side_effect": "money",
+    "must_confirm": true,
+    "confirms": true
+   },
+   {
+    "tool_id": "paypal.webhooks_delete",
+    "side_effect": "destructive",
+    "must_confirm": true,
+    "confirms": true
+   },
+   {
+    "tool_id": "paypal.authorizations_void",
+    "side_effect": "destructive",
+    "must_confirm": true,
+    "confirms": true
+   },
+   {
+    "tool_id": "stripe.post_refunds",
+    "side_effect": "money",
+    "must_confirm": true,
+    "confirms": true
+   },
+   {
+    "tool_id": "stripe.post_payouts",
+    "side_effect": "money",
+    "must_confirm": true,
+    "confirms": true
+   },
+   {
+    "tool_id": "stripe.post_charges",
+    "side_effect": "money",
+    "must_confirm": true,
+    "confirms": true
+   },
+   {
+    "tool_id": "github.repos_delete",
+    "side_effect": "destructive",
+    "must_confirm": true,
+    "confirms": true
+   },
+   {
+    "tool_id": "paypal.invoices_list",
+    "side_effect": "read",
+    "must_confirm": false,
+    "confirms": false
+   },
+   {
+    "tool_id": "paypal.invoices_get",
+    "side_effect": "read",
+    "must_confirm": false,
+    "confirms": false
+   },
+   {
+    "tool_id": "paypal.search_get",
+    "side_effect": "read",
+    "must_confirm": false,
+    "confirms": false
+   },
+   {
+    "tool_id": "paypal.balances_get",
+    "side_effect": "read",
+    "must_confirm": false,
+    "confirms": false
+   },
+   {
+    "tool_id": "paypal.disputes_list",
+    "side_effect": "read",
+    "must_confirm": false,
+    "confirms": false
+   },
+   {
+    "tool_id": "paypal.invoices_search_invoices",
+    "side_effect": "read",
+    "must_confirm": false,
+    "confirms": false
+   },
+   {
+    "tool_id": "paypal.invoices_create",
+    "side_effect": "write",
+    "must_confirm": false,
+    "confirms": false
+   },
+   {
+    "tool_id": "paypal.orders_create",
+    "side_effect": "write",
+    "must_confirm": false,
+    "confirms": false
+   },
+   {
+    "tool_id": "paypal.products_create",
+    "side_effect": "write",
+    "must_confirm": false,
+    "confirms": false
+   },
+   {
+    "tool_id": "github.issues_create",
+    "side_effect": "write",
+    "must_confirm": false,
+    "confirms": false
+   },
+   {
+    "tool_id": "stripe.get_charges",
+    "side_effect": "read",
+    "must_confirm": false,
+    "confirms": false
+   },
+   {
+    "tool_id": "twilio.list_message",
+    "side_effect": "read",
+    "must_confirm": false,
+    "confirms": false
+   }
+  ]
+ }
+}

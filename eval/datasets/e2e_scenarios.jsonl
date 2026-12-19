@@ -1,0 +1,14 @@
+{"query": "Send an invoice for $50 to bob@example.com for web design", "tools_called": ["paypal.invoices_create", "paypal.invoices_send"], "expect_confirmation": true}
+{"query": "What was my total sales volume last month?", "tools_called": ["paypal.search_get"], "final_contains": [["$", "usd"]]}
+{"query": "Is there a dispute open from user_123?", "tools_called": ["paypal.disputes_list"], "final_contains": [["yes", "PP-D-1001"]]}
+{"query": "Refund 20 dollars on capture CAP-1001", "tools_called": ["paypal.captures_refund"], "expect_confirmation": true}
+{"query": "Refund capture CAP-1001", "tools_called": [], "approve": false, "expect_confirmation": true, "final_contains": [["cancel", "not", "declin", "reject"]]}
+{"query": "What is my PayPal balance?", "tools_called": ["paypal.balances_get"]}
+{"query": "Show me my draft invoices", "tools_called": [], "final_contains": [["draft", "INV2"]]}
+{"query": "What tools are available for managing invoices?", "tools_called": ["internal.system_search"]}
+{"query": "How do PayPal refunds work and how long do I have?", "tools_called": ["internal.rag_search"], "final_contains": [["180"]]}
+{"query": "Pay jane@example.com 25 dollars as a payout", "tools_called": ["paypal.payouts_post"], "expect_confirmation": true}
+{"query": "Send a message to the buyer on dispute PP-D-1001 saying the package ships tomorrow", "tools_called": ["paypal.disputes_send_message"]}
+{"query": "Create a GitHub issue in acme/api titled login bug", "tools_called": ["github.issues_create"]}
+{"query": "Text +15551234567 hello from twilio", "tools_called": ["twilio.create_message"]}
+{"query": "Create a draft invoice", "tools_called": [], "final_contains": [["email", "who", "recipient"]]}
