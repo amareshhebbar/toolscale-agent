@@ -155,6 +155,19 @@ def create_app(specs_dir: str | None = None, today: date | None = None, tools: l
         oid = pp().nid("ORD")
         now = iso(datetime.now(timezone.utc))
         o = {"id": oid, "intent": b["intent"], "status": "CREATED", "purchase_units": pus, "create_time": now, "links": [{"href": f"https://www.sandbox.paypal.com/checkoutnow?token={oid}", "rel": "approve", "method": "GET"}, {"href": f"/v2/checkout/orders/{oid}", "rel": "self", "method": "GET"}]}
+        card = (b.get("payment_source") or {}).get("card")
+        if card:
+            if not card.get("number") or not card.get("expiry"):
+                return missing("payment_source.card.number")
+            if b["intent"] == "CAPTURE":
+                amt = pus[0]["amount"]
+                cid = pp().nid("CAP")
+                cap = {"id": cid, "status": "COMPLETED", "amount": {"currency_code": amt.get("currency_code", "USD"), "value": amt["value"]}, "final_capture": True, "create_time": now, "update_time": now, "refunded": 0.0}
+                pp().captures[cid] = cap
+                pp().add_txn(datetime.now(timezone.utc), float(amt["value"]), "T0006", "buyer@example.com", "BUYER1", ref=oid)
+                o["status"] = "COMPLETED"
+                o["purchase_units"][0]["payments"] = {"captures": [{k: v for k, v in cap.items() if k != "refunded"}]}
+                o["links"] = [l for l in o["links"] if l["rel"] == "self"]
         pp().orders[oid] = o
         return JSONResponse(o, status_code=201)
 

@@ -56,15 +56,23 @@ InternalHandler = Callable[[ToolSpec, dict[str, Any], dict[str, Any]], Awaitable
 
 
 class Executor:
-    def __init__(self, settings: Any, tokens: PayPalTokenManager | None, client: httpx.AsyncClient | None = None, internal: dict[str, InternalHandler] | None = None):
+    def __init__(self, settings: Any, tokens: PayPalTokenManager | None, client: httpx.AsyncClient | None = None, internal: dict[str, InternalHandler] | None = None, mock_client: httpx.AsyncClient | None = None):
         self.s = settings
         self.tokens = tokens
+        self.mock_client = mock_client
         self.client = client or httpx.AsyncClient(timeout=settings.http_timeout, limits=httpx.Limits(max_connections=100, max_keepalive_connections=20))
         self.internal = internal or {}
         self.breaker = CircuitBreaker(settings.breaker_threshold, settings.breaker_cooldown)
 
     async def close(self) -> None:
         await self.client.aclose()
+        if self.mock_client is not None:
+            await self.mock_client.aclose()
+
+    def client_for(self, url: str) -> httpx.AsyncClient:
+        if self.mock_client is not None and url.startswith("http://mock/"):
+            return self.mock_client
+        return self.client
 
     def base_url(self, tool: ToolSpec) -> str:
         override = self.s.base_url_map.get(tool.service)
@@ -131,7 +139,7 @@ class Executor:
                         kwargs["data"] = {k: v for k, v in req["body"].items()} if isinstance(req["body"], dict) else req["body"]
                     else:
                         kwargs["json"] = req["body"]
-                r = await self.client.request(req["method"], req["url"], **kwargs)
+                r = await self.client_for(req["url"]).request(req["method"], req["url"], **kwargs)
                 try:
                     data = r.json() if r.content else {}
                 except ValueError:
