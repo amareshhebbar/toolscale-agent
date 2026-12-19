@@ -16,7 +16,7 @@ from toolscale.execution.auth import PayPalTokenManager
 from toolscale.execution.executor import Executor
 from toolscale.internal_tools.handlers import make_handlers
 from toolscale.kb.store import KnowledgeBase, load_markdown
-from toolscale.llm.client import BaseLLM, LiteLLM
+from toolscale.llm.client import BaseLLM, ChatLLM
 from toolscale.registry.catalog import internal_tools, load_json, parse_all, save_json, select_tier
 from toolscale.registry.models import ToolSpec
 from toolscale.retrieval.cache import Cache
@@ -56,7 +56,7 @@ async def load_tools(settings: Settings, repo: Repo | None = None) -> list[ToolS
 
 
 def build_llm(settings: Settings) -> BaseLLM:
-    return LiteLLM(settings.llm_fast, settings.llm_strong, settings.fallbacks, settings.llm_timeout, settings.ollama_api_base, settings.aicredits_api_key, settings.aicredits_base_url)
+    return ChatLLM(settings.llm_fast, settings.llm_strong, settings.fallbacks, settings.llm_timeout, settings.ollama_api_base, settings.aicredits_api_key, settings.aicredits_base_url)
 
 
 async def build_deps(settings: Settings, llm: BaseLLM | None = None, http_client: httpx.AsyncClient | None = None, db: Database | None = None, tools: list[ToolSpec] | None = None) -> Deps:

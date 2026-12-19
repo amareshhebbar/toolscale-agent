@@ -2,14 +2,15 @@ from __future__ import annotations
 
 import asyncio
 import json
-import logging
+import os
 import re
 from typing import Any, Awaitable, Callable
+
+import httpx
 
 from toolscale.observability import traced
 
 JSON_RE = re.compile(r"\{.*\}", re.S)
-logging.getLogger("LiteLLM").setLevel(logging.WARNING)
 
 
 def parse_json(text: str) -> dict[str, Any]:
@@ -43,58 +44,87 @@ class BaseLLM:
             return parse_json(await self.complete(fix, tier=tier, json_mode=True))
 
 
-class LiteLLM(BaseLLM):
-    def __init__(self, fast: str, strong: str, fallbacks: list[str], timeout: float = 60.0, ollama_base: str = "", aicredits_key: str = "", aicredits_base: str = "https://api.aicredits.in/v1"):
+PROVIDERS: dict[str, tuple[str, str]] = {
+    "groq": ("https://api.groq.com/openai/v1", "GROQ_API_KEY"),
+    "openai": ("https://api.openai.com/v1", "OPENAI_API_KEY"),
+    "openrouter": ("https://openrouter.ai/api/v1", "OPENROUTER_API_KEY"),
+    "cerebras": ("https://api.cerebras.ai/v1", "CEREBRAS_API_KEY"),
+}
+
+
+class ChatLLM(BaseLLM):
+    def __init__(self, fast: str, strong: str, fallbacks: list[str], timeout: float = 60.0, ollama_base: str = "", aicredits_key: str = "", aicredits_base: str = "https://api.aicredits.in/v1", client: httpx.AsyncClient | None = None):
         self.aicredits_key = aicredits_key
         self.aicredits_base = aicredits_base
         self.models = {"fast": fast, "strong": strong}
         self.fallbacks = fallbacks
         self.timeout = timeout
         self.ollama_base = ollama_base
+        self.client = client
         self.usage = {"prompt_tokens": 0, "completion_tokens": 0, "calls": 0}
 
-    def provider_kwargs(self, model: str) -> dict[str, Any]:
-        if model.startswith("aicredits/"):
-            return {"model": "openai/" + model[len("aicredits/"):], "api_base": self.aicredits_base, "api_key": self.aicredits_key}
-        return {}
+    def endpoint(self, model: str) -> tuple[str, str, str]:
+        provider, _, name = model.partition("/")
+        if provider == "aicredits":
+            return self.aicredits_base.rstrip("/"), self.aicredits_key, name
+        if provider == "ollama":
+            return (self.ollama_base or "http://localhost:11434").rstrip("/") + "/v1", "ollama", name
+        if provider in PROVIDERS:
+            base, env = PROVIDERS[provider]
+            return base, os.environ.get(env, ""), name
+        return PROVIDERS["openai"][0], os.environ.get("OPENAI_API_KEY", ""), model
+
+    def http(self) -> httpx.AsyncClient:
+        if self.client is None:
+            self.client = httpx.AsyncClient(timeout=self.timeout)
+        return self.client
+
+    async def call(self, model: str, messages: list[dict[str, str]], json_mode: bool, temperature: float, max_tokens: int | None = None) -> str:
+        base, key, name = self.endpoint(model)
+        body: dict[str, Any] = {"model": name, "messages": messages, "temperature": temperature}
+        if json_mode:
+            body["response_format"] = {"type": "json_object"}
+        if max_tokens:
+            body["max_tokens"] = max_tokens
+        r = await self.http().post(f"{base}/chat/completions", json=body, headers={"Authorization": f"Bearer {key}"}, timeout=self.timeout)
+        if r.status_code >= 400:
+            raise ProviderError(r.status_code, r.text[:300])
+        data = r.json()
+        u = data.get("usage") or {}
+        self.usage["prompt_tokens"] += int(u.get("prompt_tokens") or 0)
+        self.usage["completion_tokens"] += int(u.get("completion_tokens") or 0)
+        self.usage["calls"] += 1
+        return (data["choices"][0]["message"].get("content")) or ""
 
     @traced("llm", kind="generation")
     async def complete(self, messages: list[dict[str, str]], tier: str = "strong", json_mode: bool = False, temperature: float = 0.0) -> str:
-        import litellm
-
-        litellm.suppress_debug_info = True
         chain = [self.models.get(tier, self.models["strong"])] + [m for m in self.fallbacks if m != self.models.get(tier)]
-        last: Exception | None = None
         failures: list[str] = []
         for model in chain:
-            kwargs: dict[str, Any] = {"model": model, "messages": messages, "temperature": temperature, "timeout": self.timeout}
-            if json_mode:
-                kwargs["response_format"] = {"type": "json_object"}
-            if model.startswith("ollama") and self.ollama_base:
-                kwargs["api_base"] = self.ollama_base
-            if model.startswith("aicredits/"):
-                kwargs.update(self.provider_kwargs(model))
+            use_json = json_mode
             for attempt in range(2):
                 try:
-                    r = await litellm.acompletion(**kwargs)
-                    u = getattr(r, "usage", None)
-                    if u:
-                        self.usage["prompt_tokens"] += int(getattr(u, "prompt_tokens", 0) or 0)
-                        self.usage["completion_tokens"] += int(getattr(u, "completion_tokens", 0) or 0)
-                    self.usage["calls"] += 1
-                    return r.choices[0].message.content or ""
-                except Exception as e:
-                    last = e
-                    failures.append(f"{model}: {type(e).__name__}: {str(e)[:200]}")
-                    name = type(e).__name__
-                    if "RateLimit" in name and attempt == 0:
+                    return await self.call(model, messages, use_json, temperature)
+                except ProviderError as e:
+                    failures.append(f"{model}: HTTP {e.status}: {e.text[:200]}")
+                    if e.status == 429 and attempt == 0:
                         await asyncio.sleep(2.0)
                         continue
-                    if "BadRequest" in name and json_mode and attempt == 0:
-                        kwargs.pop("response_format", None)
+                    if e.status == 400 and use_json and attempt == 0:
+                        use_json = False
                         continue
                     break
-        raise LLMError("all LLM providers failed | " + " | ".join(failures or [str(last)]))
+                except (httpx.HTTPError, KeyError, ValueError) as e:
+                    failures.append(f"{model}: {type(e).__name__}: {str(e)[:200]}")
+                    break
+        raise LLMError("all LLM providers failed | " + " | ".join(failures))
+
+
+class ProviderError(RuntimeError):
+    def __init__(self, status: int, text: str):
+        super().__init__(f"HTTP {status}: {text}")
+        self.status = status
+        self.text = text
 
 
 class FakeLLM(BaseLLM):

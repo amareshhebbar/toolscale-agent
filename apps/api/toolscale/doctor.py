@@ -27,18 +27,15 @@ async def timed(fn: Callable[[], Awaitable[str]]) -> tuple[bool, str, int]:
 
 
 async def check_llm(s: Settings, model: str) -> str:
-    import litellm
+    from toolscale.llm.client import ChatLLM
 
-    from toolscale.llm.client import LiteLLM
-
-    litellm.suppress_debug_info = True
-
-    kw: dict[str, Any] = {"model": model, "messages": [{"role": "user", "content": "Reply with the single word OK"}], "max_tokens": 5, "timeout": 25}
-    if model.startswith("ollama"):
-        kw["api_base"] = s.ollama_api_base
-    kw.update(LiteLLM(model, model, [], aicredits_key=s.aicredits_api_key, aicredits_base=s.aicredits_base_url).provider_kwargs(model))
-    r = await litellm.acompletion(**kw)
-    return (r.choices[0].message.content or "").strip()[:40]
+    llm = ChatLLM(model, model, [], timeout=25, ollama_base=s.ollama_api_base, aicredits_key=s.aicredits_api_key, aicredits_base=s.aicredits_base_url)
+    try:
+        out = await llm.call(model, [{"role": "user", "content": "Reply with the single word OK"}], False, 0.0, max_tokens=5)
+    finally:
+        if llm.client:
+            await llm.client.aclose()
+    return out.strip()[:40]
 
 
 async def check_paypal(s: Settings) -> str:

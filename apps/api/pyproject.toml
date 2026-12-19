@@ -19,7 +19,6 @@ dependencies = [
   "langgraph>=1.0",
   "langgraph-checkpoint-postgres>=2.0",
   "langgraph-checkpoint-sqlite>=2.0",
-  "litellm>=1.50",
   "rank-bm25>=0.2.2",
   "scikit-learn>=1.4",
   "numpy>=1.26",
