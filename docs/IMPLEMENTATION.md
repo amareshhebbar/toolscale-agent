@@ -79,7 +79,7 @@ toolscale seed-sandbox
 
 | Command | What it does |
 |---|---|
-| `make ingest` | Parses all specs into 3,649 tools, tags side effects, saves them to the database and `data/tools.json`, and upserts vectors when the store is Pinecone or Chroma |
+| `make ingest` | Parses all specs into 3,666 tools, tags side effects, saves them to the database and `data/tools.json`, and upserts vectors when the store is Pinecone or Chroma |
 | `make kb` | Builds the RAG knowledge base from `kb/seed` and `kb/clean` |
 | `make kb-fetch` | Downloads PayPal developer docs (robots.txt respected, 1 request per second) into `kb/clean`, then rebuilds |
 | `toolscale seed-sandbox` | Creates 2 draft invoices, 1 sent invoice and 2 card orders with captures in your sandbox, and saves the ids so the example questions use real ids |
@@ -110,7 +110,7 @@ toolscale ask "Send an invoice for \$50 to bob@example.com for web design"
 make test
 ```
 
-59 tests, about one minute. They need no keys and no network.
+61 tests, about one minute. They stay on the development machine and are not part of the public repo. They need no keys and no network.
 
 | File | Covers |
 |---|---|

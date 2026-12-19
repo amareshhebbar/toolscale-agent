@@ -1,6 +1,6 @@
 # ToolScale Agent
 
-A chat agent that can use **3,649 API operations** from plain English, and stays accurate as the number of tools grows.
+A chat agent that can use **3,666 API operations** from plain English, and stays accurate as the number of tools grows.
 
 Built for the Datazoic task "Design a Scalable Agentic System".
 
@@ -8,6 +8,7 @@ Built for the Datazoic task "Design a Scalable Agentic System".
 
 | What | Link |
 |---|---|
+| Task dataset (PayPal Postman collection) | https://www.postman.com/paypal/paypal-public-api-workspace/collection/ujhlb45/paypal-apis |
 | Live demo (no login needed) | https://toolscale-web.onrender.com |
 | API health | https://toolscale-api.onrender.com/health |
 | API reference (Swagger) | https://toolscale-api.onrender.com/docs |
@@ -23,18 +24,25 @@ The demo runs on Render's free tier. If nobody used it for a while, the first re
 
 ## What it is
 
-A chat agent connected to **3,649 real API operations** from 5 services:
+A chat agent connected to **3,666 API operations**. You ask in plain English. It finds the right API calls, fills the arguments, asks before it moves money, and answers with the real ids and amounts.
 
-| Service | Operations | Mode |
-|---|---|---|
-| PayPal | 115 | Real PayPal sandbox |
-| Stripe | 612 | Simulated from its OpenAPI spec |
-| GitHub | 1,307 | Simulated from its OpenAPI spec |
-| Twilio | 1,438 | Simulated from its OpenAPI spec |
-| Slack | 174 | Simulated from its OpenAPI spec |
-| Internal | 3 | RAG search, System Search, Compute |
+## Dataset: what the task gave and what I added
 
-Every tool is generated from the PayPal Postman collection and public OpenAPI specs. None is hand written. See [the registry code](apps/api/toolscale/registry) and [the source list](specs/sources.yaml).
+| Source | Tools | Given or added | Mode | Link |
+|---|---|---|---|---|
+| PayPal Postman collection | 132 | **Given in the task** | Real PayPal sandbox | [Postman](https://www.postman.com/paypal/paypal-public-api-workspace/collection/ujhlb45/paypal-apis) |
+| PayPal official OpenAPI specs | used to type the 132 above | Added | Real PayPal sandbox | [GitHub](https://github.com/paypal/paypal-rest-api-specifications) |
+| Stripe OpenAPI | 612 | Added | Simulated from the spec | [GitHub](https://github.com/stripe/openapi) |
+| GitHub REST OpenAPI | 1,307 | Added | Simulated from the spec | [GitHub](https://github.com/github/rest-api-description) |
+| Twilio OpenAPI | 1,438 | Added | Simulated from the spec | [GitHub](https://github.com/twilio/twilio-oai) |
+| Slack Web API OpenAPI | 174 | Added | Simulated from the spec | [GitHub](https://github.com/slackapi/slack-api-specs) |
+| Built in tools | 3 | Asked for in the task | Local | `rag_search`, `system_search`, `compute` |
+
+The task gave one dataset: the PayPal Postman collection with 50+ calls. Every request in it became a tool (132 operations). I merged it with PayPal's own OpenAPI specs to get full JSON schemas for the arguments.
+
+The task also asks: "imagine scaling this from 50 PayPal APIs to 500 APIs from various services". So I did not imagine it. I added 3,531 real operations from four public API specs and measured how tool selection holds up at each size (see Results).
+
+No tool is hand written. The [registry code](apps/api/toolscale/registry) generates all of them from [the source list](specs/sources.yaml). The same breakdown is live in the app on the Tools page, with links to each source.
 
 ## The problem
 
@@ -87,8 +95,8 @@ The two tools the task asked for are ordinary tools in the same registry:
 |---|---|---|
 | LangGraph | The agent graph: plan, select, approve, execute, answer | Explicit control flow, saved state, `interrupt()` for human approval, streaming |
 | FastAPI | Backend API with live streaming (SSE) | Async and typed, works well with streaming |
-| Next.js | Chat UI, live trace panel, tools explorer, benchmark page | Deploys as a static site on Render's free tier |
-| Groq | Main LLM (Llama 3.3 70B to plan and select, Llama 3.1 8B to answer) | Free and very fast |
+| Next.js + Tailwind | Chat UI, live trace panel, tools explorer, benchmark page | Deploys as a static site on Render's free tier |
+| Groq | Main LLM (gpt-oss 120B to plan and select, gpt-oss 20B to answer) | Free and very fast |
 | AI Credits | Fallback LLM when Groq rate limits | OpenAI compatible gateway, pay in rupees |
 | Ollama | Local LLM for offline development | Runs on the laptop, no keys |
 | LiteLLM | One interface for all LLM providers, with fallback | Switching provider is one setting |
@@ -100,7 +108,7 @@ The two tools the task asked for are ordinary tools in the same registry:
 | Redis | Token cache, retrieval cache, rate limits, demo data | Shared and fast |
 | Langfuse and LangSmith | Tracing of every node, LLM call and tool call, with public trace links | Shows exactly what the agent did |
 | PayPal sandbox | Real PayPal calls | The task asks for the PayPal APIs |
-| Built in mock | Stripe, GitHub, Twilio, Slack responses from their schemas | Every one of the 3,649 tools can run in the demo |
+| Built in mock | Stripe, GitHub, Twilio, Slack responses from their schemas | Every one of the 3,666 tools can run in the demo |
 | Render + GitHub Actions | Hosting, and a job that keeps the free server awake | Free |
 
 ## Try it
@@ -123,7 +131,7 @@ Tool selection on 85 hand labelled questions (offline embedder, before router fi
 | 2,003 | 0.80 | 0.85 |
 | 3,649 | 0.72 | 0.82 |
 
-Retrieval takes about 12 ms at 3,649 tools. Every money and destructive action asks for approval (28 labelled tools, 0 misses). 59 automated tests pass. Full report: [eval/results/latest_report.md](eval/results/latest_report.md).
+This run used 3,649 tools, before 17 calls that exist only in the Postman collection were added. Retrieval takes about 12 ms at that size. Every money and destructive action asks for approval (28 labelled tools, 0 misses). Full report: [eval/results/latest_report.md](eval/results/latest_report.md).
 
 ## Where each task requirement is answered
 

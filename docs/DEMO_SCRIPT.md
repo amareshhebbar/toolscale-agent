@@ -3,7 +3,7 @@
 Record at 1080p with OBS. Two windows: browser on the left, terminal or editor on the right. Use the Render URL, or run `make api` and `make web` locally. Press Continue without login and point at the banner: guest chats are not stored in the database. All prompts below are one click in the Examples panel.
 
 ## 0:00 to 0:40 The problem
-Say: "LLMs get worse at tool use as you add tools. This system works with 3,649 real API operations from PayPal, Stripe, GitHub, Twilio and Slack. The trick is the model never sees them all. Each step retrieves the 8 that matter."
+Say: "LLMs get worse at tool use as you add tools. This system works with 3,666 real API operations from PayPal, Stripe, GitHub, Twilio and Slack. The trick is the model never sees them all. Each step retrieves the 8 that matter."
 Show: the Tools page. Point at the total count and the service filter.
 
 ## 0:40 to 1:30 Tools are generated, not written
