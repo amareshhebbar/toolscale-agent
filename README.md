@@ -31,18 +31,20 @@ A chat agent connected to **3,666 API operations**. You ask in plain English. It
 | Source | Tools | Given or added | Mode | Link |
 |---|---|---|---|---|
 | PayPal Postman collection | 132 | **Given in the task** | Real PayPal sandbox | [Postman](https://www.postman.com/paypal/paypal-public-api-workspace/collection/ujhlb45/paypal-apis) |
-| PayPal official OpenAPI specs | used to type the 132 above | Added | Real PayPal sandbox | [GitHub](https://github.com/paypal/paypal-rest-api-specifications) |
+| PayPal official OpenAPI specs | 0 new, gives schemas to the 132 above | Added | Real PayPal sandbox | [GitHub](https://github.com/paypal/paypal-rest-api-specifications) |
 | Stripe OpenAPI | 612 | Added | Simulated from the spec | [GitHub](https://github.com/stripe/openapi) |
 | GitHub REST OpenAPI | 1,307 | Added | Simulated from the spec | [GitHub](https://github.com/github/rest-api-description) |
 | Twilio OpenAPI | 1,438 | Added | Simulated from the spec | [GitHub](https://github.com/twilio/twilio-oai) |
 | Slack Web API OpenAPI | 174 | Added | Simulated from the spec | [GitHub](https://github.com/slackapi/slack-api-specs) |
 | Built in tools | 3 | Asked for in the task | Local | `rag_search`, `system_search`, `compute` |
 
+**3,666 = 132 given in the task + 3,531 added by me + 3 built in.**
+
 The task gave one dataset: the PayPal Postman collection with 50+ calls. Every request in it became a tool (132 operations). I merged it with PayPal's own OpenAPI specs to get full JSON schemas for the arguments.
 
 The task also asks: "imagine scaling this from 50 PayPal APIs to 500 APIs from various services". So I did not imagine it. I added 3,531 real operations from four public API specs and measured how tool selection holds up at each size (see Results).
 
-No tool is hand written. The [registry code](apps/api/toolscale/registry) generates all of them from [the source list](specs/sources.yaml). The same breakdown is live in the app on the Tools page, with links to each source.
+No tool is hand written. The [registry code](apps/api/toolscale/registry) generates all of them from [the source list](specs/sources.yaml). The same breakdown is live in the app: click "3,666 tools" in the top bar, or open the Tools page. Each source links to its original file and to the parser code on GitHub.
 
 ## The problem
 
