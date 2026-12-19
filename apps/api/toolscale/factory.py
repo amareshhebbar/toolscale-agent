@@ -56,7 +56,7 @@ async def load_tools(settings: Settings, repo: Repo | None = None) -> list[ToolS
 
 
 def build_llm(settings: Settings) -> BaseLLM:
-    return LiteLLM(settings.llm_fast, settings.llm_strong, settings.fallbacks, settings.llm_timeout, settings.ollama_api_base)
+    return LiteLLM(settings.llm_fast, settings.llm_strong, settings.fallbacks, settings.llm_timeout, settings.ollama_api_base, settings.aicredits_api_key, settings.aicredits_base_url)
 
 
 async def build_deps(settings: Settings, llm: BaseLLM | None = None, http_client: httpx.AsyncClient | None = None, db: Database | None = None, tools: list[ToolSpec] | None = None) -> Deps:
@@ -77,8 +77,17 @@ async def build_deps(settings: Settings, llm: BaseLLM | None = None, http_client
     kb.build()
     cache = Cache(settings.redis_url)
     tokens = PayPalTokenManager(settings.paypal_client_id, settings.paypal_client_secret, settings.paypal_base, cache, http_client)
-    deps = Deps(settings=settings, llm=llm or build_llm(settings), index=index, kb=kb, executor=None, repo=repo, cache=cache)  # type: ignore[arg-type]
-    deps.executor = Executor(settings, tokens, http_client, make_handlers(deps))
+    mock_app = None
+    mock_client = None
+    if settings.embed_mock:
+        from toolscale.mock.app import create_app as create_mock
+
+        mock_app = create_mock(tools=[t for t in tools if t.service != "internal"])
+        mock_client = httpx.AsyncClient(transport=httpx.ASGITransport(app=mock_app), base_url="http://mock", timeout=settings.http_timeout)
+        if settings.paypal_base.startswith("http://mock") and http_client is None:
+            tokens.client = mock_client
+    deps = Deps(settings=settings, llm=llm or build_llm(settings), index=index, kb=kb, executor=None, repo=repo, cache=cache, mock_app=mock_app)  # type: ignore[arg-type]
+    deps.executor = Executor(settings, tokens, http_client, make_handlers(deps), mock_client=mock_client)
     return deps
 
 

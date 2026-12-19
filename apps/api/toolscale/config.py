@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     database_url: str = f"sqlite+aiosqlite:///{ROOT / 'data' / 'toolscale.db'}"
     checkpoint_url: str = ""
     redis_url: str = ""
+    redis_max_mb: float = 24.0
+    redis_guard_interval: int = 300
+    retrieval_cache_ttl: int = 1800
     jwt_secret: str = "dev-secret-change-me-to-a-long-random-string"
     jwt_ttl_minutes: int = 1440
     cors_origins: str = "*"
@@ -51,15 +54,23 @@ class Settings(BaseSettings):
     llm_strong: str = "groq/llama-3.3-70b-versatile"
     llm_fallbacks: str = "ollama/qwen2.5:7b-instruct"
     llm_timeout: float = 60.0
+    aicredits_api_key: str = ""
+    aicredits_base_url: str = "https://api.aicredits.in/v1"
     ollama_api_base: str = "http://localhost:11434"
 
     paypal_mode: str = "mock"
     paypal_client_id: str = ""
     paypal_client_secret: str = ""
     paypal_sandbox_url: str = "https://api-m.sandbox.paypal.com"
-    paypal_mock_url: str = "http://localhost:8080"
+    paypal_mock_url: str = ""
     service_base_urls: str = ""
     mock_base_url: str = ""
+    embed_mock: bool = False
+    seed_on_start: bool = True
+    sandbox_test_card: str = ""
+    sandbox_card_expiry: str = "2030-12"
+    public_traces: bool = True
+    guest_enabled: bool = True
     service_tokens: str = ""
 
     confirm_levels: str = "money,destructive"
@@ -83,14 +94,18 @@ class Settings(BaseSettings):
     def base_url_map(self) -> dict[str, str]:
         if self.service_base_urls:
             return {k: with_scheme(v) for k, v in json.loads(self.service_base_urls).items()}
-        if self.mock_base_url:
-            base = with_scheme(self.mock_base_url).rstrip("/")
+        if self.mock_base_url or self.embed_mock:
+            base = with_scheme(self.mock_base_url).rstrip("/") if self.mock_base_url else "http://mock"
             return {s: f"{base}/svc/{s}" for s in ("stripe", "github", "slack", "twilio")}
         return {}
 
     @property
     def paypal_base(self) -> str:
-        return with_scheme(self.paypal_sandbox_url if self.paypal_mode == "sandbox" else (self.paypal_mock_url or self.mock_base_url)).rstrip("/")
+        if self.paypal_mode == "sandbox":
+            return with_scheme(self.paypal_sandbox_url).rstrip("/")
+        if self.embed_mock and not self.paypal_mock_url:
+            return "http://mock"
+        return with_scheme(self.paypal_mock_url or self.mock_base_url).rstrip("/")
 
     @property
     def token_map(self) -> dict[str, str]:
