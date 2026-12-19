@@ -155,7 +155,7 @@ def cmd_serve(args: argparse.Namespace) -> None:
 def cmd_mock(args: argparse.Namespace) -> None:
     import uvicorn
 
-    uvicorn.run("toolscale.mock.app:app", host=args.host, port=args.port)
+    uvicorn.run("toolscale.mock.app:app_factory", factory=True, host=args.host, port=args.port)
 
 
 def cmd_eval(args: argparse.Namespace) -> None:

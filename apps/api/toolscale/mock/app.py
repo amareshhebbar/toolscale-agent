@@ -483,4 +483,6 @@ def create_app(specs_dir: str | None = None, today: date | None = None, tools: l
     return app
 
 
-app = create_app()
+
+def app_factory() -> FastAPI:
+    return create_app()
